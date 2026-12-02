@@ -11,6 +11,7 @@ import { HauntedOverlay } from "@/components/haunted-overlay";
 import { Hero } from "@/components/hero";
 import { RemindersPanel } from "@/components/reminders-panel";
 import { TaskCard } from "@/components/task-card";
+import { TaskControls } from "@/components/task-controls";
 import { TaskList } from "@/components/task-list";
 import { TaskForm } from "@/components/task-form";
 import { useDeadlineClock } from "@/hooks/use-deadline-clock";
@@ -20,7 +21,6 @@ import { useHauntSettings } from "@/hooks/use-haunt-settings";
 import { useSoundPreference } from "@/hooks/use-sound-preference";
 import { getGhostStage, getXpAward } from "@/lib/deadlines";
 import {
-  FILTERS,
   FILTER_LABELS,
   getFilterCounts,
   getVisibleTasks,
@@ -294,93 +294,22 @@ export function DeadlineApp() {
             )}
 
             {ready && tasks.length > 0 && (
-              <div className="task-controls">
-                <div className="search-field">
-                  <label htmlFor="task-search">Search titles</label>
-                  <input
-                    id="task-search"
-                    type="search"
-                    value={query}
-                    placeholder="Search by title"
-                    autoComplete="off"
-                    onChange={(event) => setQuery(event.target.value)}
-                  />
-                </div>
-                <div className="filter-group" role="group" aria-label="Filter tasks">
-                  {FILTERS.map((key) => (
-                    <button
-                      key={key}
-                      type="button"
-                      className="filter-chip"
-                      aria-pressed={filter === key}
-                      onClick={() => setFilter(key)}
-                    >
-                      {FILTER_LABELS[key]}
-                      <span>{filterCounts?.[key] ?? 0}</span>
-                    </button>
-                  ))}
-                </div>
-                <div className="week" role="group" aria-label="Next 7 days">
-                  <ul className="week__days">
-                    {weekDays.map((day) => (
-                      <li key={day.key}>
-                        <button
-                          type="button"
-                          className={`week-day week-day--${day.urgency}${day.isToday ? " week-day--today" : ""}`}
-                          aria-pressed={selectedDay === day.key}
-                          aria-label={`${day.fullLabel}, ${
-                            day.count === 0
-                              ? "no deadlines"
-                              : `${day.count} ${day.count === 1 ? "task" : "tasks"} due${
-                                  day.urgency === "overdue"
-                                    ? ", overdue"
-                                    : day.urgency === "done"
-                                      ? ", all exorcised"
-                                      : ""
-                                }`
-                          }`}
-                          onClick={() => toggleDay(day.key)}
-                        >
-                          <span className="week-day__name">{day.weekday}</span>
-                          <span className="week-day__date">{day.dateLabel}</span>
-                          <span className="week-day__marker" aria-hidden="true" />
-                          <span className="week-day__count" aria-hidden="true">
-                            {day.count}
-                          </span>
-                        </button>
-                      </li>
-                    ))}
-                  </ul>
-                  <div className="week__meta">
-                    {earlierCount > 0 && (
-                      <button
-                        type="button"
-                        className="earlier-button"
-                        onClick={showEarlier}
-                      >
-                        Earlier
-                        <span>{earlierCount} overdue</span>
-                      </button>
-                    )}
-                    {selectedDay && selectedDayLabel && (
-                      <button
-                        type="button"
-                        className="day-chip"
-                        onClick={() => setSelectedDay(null)}
-                        aria-label={`Remove day filter, ${selectedDayLabel}`}
-                      >
-                        {selectedDayLabel}
-                        <svg aria-hidden="true" viewBox="0 0 24 24">
-                          <path d="m6 6 12 12M18 6 6 18" />
-                        </svg>
-                      </button>
-                    )}
-                  </div>
-                </div>
-                <p className="sr-only" aria-live="polite">
-                  {visibleTasks.length} of {tasks.length} tasks shown.
-                </p>
-              </div>
+              <TaskControls
+                query={query}
+                onQuery={setQuery}
+                filter={filter}
+                onFilter={setFilter}
+                counts={filterCounts}
+                weekDays={weekDays}
+                selectedDay={selectedDay}
+                selectedDayLabel={selectedDayLabel}
+                onToggleDay={toggleDay}
+                onClearDay={() => setSelectedDay(null)}
+                earlierCount={earlierCount}
+                onEarlier={showEarlier}
+                visibleCount={visibleTasks.length}
+                totalCount={tasks.length}
+              />
             )}
 
             {!isReady || now === null ? (
