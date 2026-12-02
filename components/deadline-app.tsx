@@ -2,6 +2,7 @@
 
 import { useEffect, useMemo, useRef, useState } from "react";
 
+import { Dashboard } from "@/components/dashboard";
 import { DataTransfer } from "@/components/data-transfer";
 import { Ghost } from "@/components/ghost";
 import { Graveyard } from "@/components/graveyard";
@@ -16,12 +17,7 @@ import { useReminders } from "@/hooks/use-reminders";
 import { usePersistedTasks } from "@/hooks/use-persisted-tasks";
 import { useHauntSettings } from "@/hooks/use-haunt-settings";
 import { useSoundPreference } from "@/hooks/use-sound-preference";
-import {
-  getCountdown,
-  getGhostStage,
-  getNearestActiveTask,
-  getXpAward,
-} from "@/lib/deadlines";
+import { getGhostStage, getXpAward } from "@/lib/deadlines";
 import {
   FILTERS,
   FILTER_LABELS,
@@ -31,7 +27,6 @@ import {
 } from "@/lib/filters";
 import { getHeroState } from "@/lib/hero";
 import { getGraveyardEntries } from "@/lib/graveyard";
-import { getDashboardStats } from "@/lib/stats";
 import { countEarlierOverdue, getWeekDays } from "@/lib/week";
 import { createTaskId } from "@/lib/ids";
 import { applyTaskEdit } from "@/lib/task-edit";
@@ -205,14 +200,7 @@ export function DeadlineApp() {
           .sort((a, b) => Date.parse(a.deadline) - Date.parse(b.deadline))[0] ??
         null);
   const heroState = getHeroState(isReady ? tasks : [], now);
-  const nearestTask = getNearestActiveTask(tasks);
-  const nearestCountdown =
-    nearestTask && now !== null
-      ? getCountdown(nearestTask.deadline, now)
-      : null;
-  const totalXp = tasks.reduce((total, task) => total + task.xpAwarded, 0);
   const ready = isReady && now !== null;
-  const dash = ready ? getDashboardStats(tasks, now) : null;
   const visibleTasks =
     now === null ? [] : getVisibleTasks(tasks, filter, query, now, selectedDay);
   const filterCounts =
@@ -234,50 +222,6 @@ export function DeadlineApp() {
     // The Reset button unmounts once tasks show again, so keep focus in the controls.
     document.getElementById("task-search")?.focus();
   };
-  const dim = (value: string | number | undefined) =>
-    dash ? String(value) : "-";
-  const stats: {
-    label: string;
-    value: string;
-    hint: string;
-    tone?: "danger" | "mint";
-  }[] = [
-    {
-      label: "Total",
-      value: dim(dash?.total),
-      hint: "All tasks, active and finished",
-    },
-    {
-      label: "Overdue",
-      value: dim(dash?.overdue),
-      hint: "Active tasks past their deadline",
-      tone: dash && dash.overdue > 0 ? "danger" : undefined,
-    },
-    {
-      label: "Exorcised",
-      value: dim(dash?.exorcised),
-      hint: "Completed tasks",
-    },
-    {
-      label: "On-time rate",
-      value: !dash
-        ? "-"
-        : dash.onTimeRate === null
-          ? "No data"
-          : `${dash.onTimeRate}%`,
-      hint:
-        dash && dash.onTimeRate !== null
-          ? `${dash.onTimeCount} of ${dash.exorcised} done by deadline`
-          : "Exorcise a task to start measuring",
-    },
-    {
-      label: "Current streak",
-      value: dim(dash?.currentStreak),
-      hint: "Latest completions in a row finished on time",
-      tone: dash && dash.currentStreak > 0 ? "mint" : undefined,
-    },
-  ];
-
   return (
     <div className={`app-frame${overdueTask ? " has-overdue" : ""}`}>
       <a className="skip-link" href="#main-content">
@@ -300,36 +244,14 @@ export function DeadlineApp() {
       <main id="main-content">
         <Hero state={heroState} />
 
-        <section className="dashboard" aria-label="Dashboard">
-          <dl className="dashboard__stats">
-            {stats.map((stat) => (
-              <div
-                key={stat.label}
-                className={`dashboard__stat${stat.tone ? ` dashboard__stat--${stat.tone}` : ""}`}
-              >
-                <dt>{stat.label}</dt>
-                <dd>{stat.value}</dd>
-                <p>{stat.hint}</p>
-              </div>
-            ))}
-          </dl>
-          <div className="dashboard__footer">
-            <p>
-              <span>Nearest active deadline</span>
-              <strong>
-                {!isReady || now === null
-                  ? "Waking the clock"
-                  : nearestCountdown
-                    ? `${nearestCountdown.isOverdue ? "Overdue " : ""}${nearestCountdown.clockLabel}`
-                    : "The room is quiet"}
-              </strong>
-            </p>
-            <p>
-              <span>Earned XP</span>
-              <strong>{isReady ? totalXp : "-"}</strong>
-            </p>
-          </div>
-        </section>
+        <Dashboard
+          tasks={tasks}
+          now={now}
+          isReady={isReady}
+          hasSamples={sampleIds.size > 0}
+          onAdd={() => document.getElementById("task-title")?.focus()}
+          onRestoreSamples={handleRestoreSamples}
+        />
 
         {storageError && (
           <div className="storage-error" role="alert">
