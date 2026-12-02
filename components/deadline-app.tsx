@@ -5,6 +5,7 @@ import { useEffect, useRef, useState } from "react";
 import { DataTransfer } from "@/components/data-transfer";
 import { Ghost } from "@/components/ghost";
 import { Graveyard } from "@/components/graveyard";
+import { HauntControls } from "@/components/haunt-controls";
 import { HauntedOverlay } from "@/components/haunted-overlay";
 import { RemindersPanel } from "@/components/reminders-panel";
 import { TaskCard } from "@/components/task-card";
@@ -12,6 +13,7 @@ import { TaskForm } from "@/components/task-form";
 import { useDeadlineClock } from "@/hooks/use-deadline-clock";
 import { useReminders } from "@/hooks/use-reminders";
 import { usePersistedTasks } from "@/hooks/use-persisted-tasks";
+import { useHauntSettings } from "@/hooks/use-haunt-settings";
 import { useSoundPreference } from "@/hooks/use-sound-preference";
 import {
   getCountdown,
@@ -40,6 +42,7 @@ export function DeadlineApp() {
     setSoundEnabled,
     isReady: soundReady,
   } = useSoundPreference();
+  const haunt = useHauntSettings();
   const now = useDeadlineClock();
   const reminders = useReminders(tasks, now, isReady);
   const [exorcisingIds, setExorcisingIds] = useState<Set<string>>(new Set());
@@ -207,24 +210,6 @@ export function DeadlineApp() {
             <small>Meet the ghost before the deadline.</small>
           </span>
         </a>
-
-        <button
-          className="sound-toggle"
-          type="button"
-          aria-pressed={soundEnabled}
-          disabled={!soundReady}
-          onClick={() => setSoundEnabled((enabled) => !enabled)}
-        >
-          <svg aria-hidden="true" viewBox="0 0 24 24">
-            <path d="M5 10v4h4l5 4V6L9 10H5Z" />
-            {soundEnabled ? (
-              <path d="M17 9q3 3 0 6m2-9q6 6 0 12" />
-            ) : (
-              <path d="m17 9 5 6m0-6-5 6" />
-            )}
-          </svg>
-          Sound {soundEnabled ? "on" : "off"}
-        </button>
       </header>
 
       <main id="main-content">
@@ -450,6 +435,20 @@ export function DeadlineApp() {
         </div>
 
         {ready && <Graveyard entries={getGraveyardEntries(tasks)} />}
+
+        <HauntControls
+          settings={haunt.settings}
+          osReduced={haunt.osReduced}
+          soundEnabled={soundEnabled}
+          disabled={!haunt.isReady || !soundReady}
+          onIntensity={(intensity) =>
+            haunt.setSettings((current) => ({ ...current, intensity }))
+          }
+          onReduceMotion={(reduceMotion) =>
+            haunt.setSettings((current) => ({ ...current, reduceMotion }))
+          }
+          onSound={setSoundEnabled}
+        />
 
         <RemindersPanel status={reminders.status} onEnable={reminders.enable} />
 

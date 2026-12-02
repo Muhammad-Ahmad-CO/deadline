@@ -1,11 +1,20 @@
 export async function playExorcismSound(): Promise<void> {
-  const AudioContextClass = window.AudioContext;
+  const AudioContextClass =
+    window.AudioContext ??
+    (window as unknown as { webkitAudioContext?: typeof AudioContext })
+      .webkitAudioContext;
   if (!AudioContextClass) {
     return;
   }
 
   const context = new AudioContextClass();
-  await context.resume();
+  try {
+    await context.resume();
+  } catch {
+    // Autoplay policy can reject resume(). The sound is optional, so skip it.
+    void context.close().catch(() => undefined);
+    return;
+  }
 
   const startAt = context.currentTime;
   const frequencies = [392, 523.25, 783.99];

@@ -1356,33 +1356,245 @@ main {
   }
 }
 
-@media (prefers-reduced-motion: reduce) {
-  html {
-    scroll-behavior: auto;
-  }
+/* Haunt intensity (data-haunt on html): full is the default look above. */
+html[data-haunt="calm"] .ghost--whispering {
+  animation: whisper-pulse-calm 6s ease-in-out infinite;
+}
 
-  *,
-  *::before,
-  *::after {
-    animation-duration: 1ms !important;
-    animation-iteration-count: 1 !important;
-    scroll-behavior: auto !important;
-    transition-duration: 1ms !important;
-  }
+html[data-haunt="calm"] .ghost--appearing {
+  animation: ghost-float-calm 8s ease-in-out infinite;
+}
 
-  .ghost--dormant,
-  .ghost--whispering,
-  .ghost--appearing,
-  .ghost--haunting,
-  .ghost--overdue,
-  .screen-haunt__ghost,
-  .screen-haunt__fog {
-    transform: none;
-  }
+html[data-haunt="calm"] .ghost--haunting {
+  animation: ghost-haunt-calm 4.4s ease-in-out infinite;
+}
 
-  .particle-burst span {
-    transform: none;
+html[data-haunt="calm"] .ghost--overdue {
+  animation: ghost-haunt-calm 3.6s ease-in-out infinite;
+}
+
+html[data-haunt="calm"] .task-card--appearing::after,
+html[data-haunt="calm"] .task-card--haunting::after,
+html[data-haunt="calm"] .task-card--overdue::after {
+  opacity: 0.05;
+  animation-duration: 14s;
+}
+
+html[data-haunt="calm"] .task-card--haunting::before,
+html[data-haunt="calm"] .task-card--overdue::before {
+  opacity: 0.1;
+  animation: none;
+}
+
+html[data-haunt="calm"] .screen-haunt__fog {
+  opacity: 0.018;
+}
+
+html[data-haunt="calm"] .screen-haunt__fog--one {
+  animation-duration: 26s;
+}
+
+html[data-haunt="calm"] .screen-haunt__fog--two {
+  animation-duration: 32s;
+}
+
+html[data-haunt="calm"] .screen-haunt__ghost {
+  opacity: 0.06;
+  animation: screen-haunt-calm 30s linear infinite;
+}
+
+@keyframes whisper-pulse-calm {
+  0%,
+  100% {
+    opacity: 0.72;
+    transform: translate3d(0, 0.05rem, 0) scale(0.95);
   }
+  50% {
+    opacity: 0.86;
+    transform: translate3d(0, -0.05rem, 0) scale(0.97);
+  }
+}
+
+@keyframes ghost-float-calm {
+  0%,
+  100% {
+    transform: translate3d(0, 0.08rem, 0);
+  }
+  50% {
+    transform: translate3d(0, -0.2rem, 0);
+  }
+}
+
+@keyframes ghost-haunt-calm {
+  0%,
+  100% {
+    opacity: 0.88;
+    transform: translate3d(0, 0.06rem, 0) scale(1.02);
+  }
+  50% {
+    opacity: 1;
+    transform: translate3d(0, -0.15rem, 0) scale(1.04);
+  }
+}
+
+@keyframes screen-haunt-calm {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, 0, 0);
+  }
+  10%,
+  86% {
+    opacity: 0.06;
+  }
+  100% {
+    opacity: 0;
+    transform: translate3d(calc(-100vw - 26rem), -18vh, 0);
+  }
+}
+
+/* Off: no ambient haunting. Ghosts stay as static faces. */
+html[data-haunt="off"] .ghost {
+  animation: none;
+}
+
+html[data-haunt="off"] .screen-haunt,
+html[data-haunt="off"] .task-card::after {
+  display: none;
+}
+
+html[data-haunt="off"] .task-card--haunting::before,
+html[data-haunt="off"] .task-card--overdue::before {
+  animation: none;
+  opacity: 0.18;
+}
+
+/* Reduced motion (data-motion on html, set from the OS query or the toggle).
+   Off intensity shares the burst and exorcise rules: opacity only. */
+html[data-motion="reduced"] {
+  scroll-behavior: auto;
+}
+
+html[data-motion="reduced"] *,
+html[data-motion="reduced"] *::before,
+html[data-motion="reduced"] *::after {
+  scroll-behavior: auto !important;
+  transition-property: opacity, color, background-color, border-color,
+    box-shadow !important;
+  transition-duration: 150ms !important;
+}
+
+html[data-motion="reduced"] .ghost,
+html[data-motion="reduced"] .screen-haunt__ghost,
+html[data-motion="reduced"] .screen-haunt__fog,
+html[data-motion="reduced"] .task-card::after,
+html[data-motion="reduced"] .task-card::before {
+  animation: none;
+}
+
+html[data-motion="reduced"] .screen-haunt__ghost {
+  right: 1rem;
+  opacity: 0.08;
+}
+
+html[data-motion="reduced"] .task-card--haunting::before,
+html[data-motion="reduced"] .task-card--overdue::before {
+  opacity: 0.18;
+}
+
+html[data-motion="reduced"] .task-card--appearing::after,
+html[data-motion="reduced"] .task-card--haunting::after,
+html[data-motion="reduced"] .task-card--overdue::after {
+  transform: none;
+}
+
+html[data-motion="reduced"] .particle-burst span,
+html[data-haunt="off"] .particle-burst span {
+  left: 0;
+  top: 0;
+  animation: particle-fade 300ms ease-out both;
+}
+
+html[data-motion="reduced"] .is-exorcising .task-card__apparition .ghost,
+html[data-haunt="off"] .is-exorcising .task-card__apparition .ghost {
+  transform: none;
+  transition: opacity 150ms ease;
+}
+
+@keyframes particle-fade {
+  0% {
+    opacity: 0;
+  }
+  35% {
+    opacity: 0.8;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+
+/* Haunt controls panel */
+.haunt-controls__group {
+  display: grid;
+  min-width: 0;
+  gap: 0.45rem;
+  margin-top: 1rem;
+  justify-items: start;
+}
+
+.haunt-controls__label {
+  color: var(--bone-72);
+  font-size: 0.8rem;
+  font-weight: 750;
+}
+
+.haunt-controls__hint {
+  margin: 0;
+  color: var(--bone-48);
+  font-size: 0.76rem;
+  overflow-wrap: anywhere;
+}
+
+.haunt-controls__toggles {
+  display: grid;
+  gap: 0 1.5rem;
+  grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr));
+}
+
+.segmented {
+  display: inline-grid;
+  max-width: 100%;
+  grid-template-columns: repeat(3, minmax(4.5rem, 1fr));
+  border: 1px solid rgb(183 156 255 / 35%);
+  border-radius: 999px;
+  background: var(--surface-72);
+  overflow: hidden;
+}
+
+.segmented__option {
+  min-height: 2.75rem;
+  padding: 0.5rem 0.9rem;
+  border: 0;
+  background: transparent;
+  color: var(--bone-72);
+  font: inherit;
+  font-size: 0.82rem;
+  font-weight: 750;
+  cursor: pointer;
+}
+
+.segmented__option[aria-checked="true"] {
+  background: var(--mint-18);
+  color: var(--mint);
+}
+
+.segmented__option:focus-visible,
+.haunt-controls .sound-toggle:focus-visible {
+  outline: 2px solid var(--bone);
+  outline-offset: -4px;
+}
+
+.haunt-controls .sound-toggle {
+  cursor: pointer;
 }
 
 .task-controls {

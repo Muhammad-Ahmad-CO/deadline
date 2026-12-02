@@ -1,8 +1,14 @@
+import {
+  parseHauntSettings,
+  serializeHauntSettings,
+  type HauntSettings,
+} from "@/lib/haunt";
 import { isMilestone, type SentRecord } from "@/lib/reminders";
 import { PRIORITIES, SUBJECTS, type Task } from "@/types/task";
 
 export const TASKS_STORAGE_KEY = "deadline.tasks.v1";
 export const SOUND_STORAGE_KEY = "deadline.sound.v1";
+export const HAUNT_STORAGE_KEY = "deadline.haunt.v1";
 export const REMINDERS_STORAGE_KEY = "deadline.reminders.v1";
 export const REMINDER_ASKED_STORAGE_KEY = "deadline.reminders-asked.v1";
 
@@ -98,5 +104,24 @@ export function saveReminderAsked(): void {
     window.localStorage.setItem(REMINDER_ASKED_STORAGE_KEY, "yes");
   } catch {
     // Without storage the prompt can only be requested again by a click.
+  }
+}
+
+export function loadHauntSettings(): HauntSettings {
+  try {
+    return parseHauntSettings(window.localStorage.getItem(HAUNT_STORAGE_KEY));
+  } catch {
+    return parseHauntSettings(null);
+  }
+}
+
+export function saveHauntSettings(settings: HauntSettings): void {
+  try {
+    window.localStorage.setItem(
+      HAUNT_STORAGE_KEY,
+      serializeHauntSettings(settings),
+    );
+  } catch {
+    // Storage is unavailable. Settings still apply for this session.
   }
 }
