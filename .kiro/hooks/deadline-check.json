@@ -1,0 +1,14 @@
+{
+  "version": "v1",
+  "hooks": [
+    {
+      "name": "Deadline runtime check",
+      "description": "Verify that browser deadline state refreshes on load and at least every minute.",
+      "trigger": "SessionStart",
+      "action": {
+        "type": "agent",
+        "prompt": "Review DeadLine's React clock and lifecycle calculation. Verify that deadline state is calculated immediately on mount, refreshed at least every 60 seconds using the current time, refreshed when the tab becomes visible, and that all timers and listeners are cleaned up. Report or fix any issue without changing the lifecycle thresholds. Kiro hooks do not run on browser timers; the React runtime owns the actual checks."
+      }
+    }
+  ]
+}

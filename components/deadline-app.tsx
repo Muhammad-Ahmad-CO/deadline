@@ -1,0 +1,244 @@
+"use client";
+
+import { useEffect, useRef, useState } from "react";
+
+import { Ghost } from "@/components/ghost";
+import { HauntedOverlay } from "@/components/haunted-overlay";
+import { TaskCard } from "@/components/task-card";
+import { TaskForm } from "@/components/task-form";
+import { useDeadlineClock } from "@/hooks/use-deadline-clock";
+import { usePersistedTasks } from "@/hooks/use-persisted-tasks";
+import { useSoundPreference } from "@/hooks/use-sound-preference";
+import {
+  getCountdown,
+  getGhostStage,
+  getNearestActiveTask,
+  getXpAward,
+} from "@/lib/deadlines";
+import { createTaskId } from "@/lib/ids";
+import { playExorcismSound } from "@/lib/sound";
+import type { Task, TaskDraft } from "@/types/task";
+
+export function DeadlineApp() {
+  const { tasks, setTasks, isReady, storageError } = usePersistedTasks();
+  const {
+    soundEnabled,
+    setSoundEnabled,
+    isReady: soundReady,
+  } = useSoundPreference();
+  const now = useDeadlineClock();
+  const [exorcisingIds, setExorcisingIds] = useState<Set<string>>(new Set());
+  const [announcement, setAnnouncement] = useState("");
+  const animationTimers = useRef<number[]>([]);
+
+  useEffect(() => {
+    const timers = animationTimers.current;
+    return () => timers.forEach((timer) => window.clearTimeout(timer));
+  }, []);
+
+  const handleAdd = (draft: TaskDraft) => {
+    const createdAt = new Date().toISOString();
+    const task: Task = {
+      ...draft,
+      id: createTaskId(),
+      createdAt,
+      completedAt: null,
+      xpAwarded: 0,
+    };
+
+    setTasks((current) => [task, ...current]);
+    setAnnouncement(`${task.title} was bound to its deadline.`);
+  };
+
+  const handleExorcise = (taskId: string) => {
+    const task = tasks.find((candidate) => candidate.id === taskId);
+    if (!task || task.completedAt) {
+      return;
+    }
+
+    const completedAt = Date.now();
+    const stage = getGhostStage(task, completedAt);
+    if (stage === "exorcised") {
+      return;
+    }
+
+    const xpAwarded = getXpAward(task.priority, stage);
+    setExorcisingIds((current) => new Set(current).add(taskId));
+    setTasks((current) =>
+      current.map((candidate) =>
+        candidate.id === taskId && !candidate.completedAt
+          ? {
+              ...candidate,
+              completedAt: new Date(completedAt).toISOString(),
+              xpAwarded,
+            }
+          : candidate,
+      ),
+    );
+    setAnnouncement(`${task.title} was exorcised. You earned ${xpAwarded} XP.`);
+
+    if (soundEnabled) {
+      void playExorcismSound();
+    }
+
+    const timer = window.setTimeout(() => {
+      setExorcisingIds((current) => {
+        const next = new Set(current);
+        next.delete(taskId);
+        return next;
+      });
+    }, 900);
+    animationTimers.current.push(timer);
+  };
+
+  const currentTime = now ?? 0;
+  const overdueTask =
+    now === null
+      ? null
+      : (tasks
+          .filter((task) => getGhostStage(task, now) === "overdue")
+          .sort((a, b) => Date.parse(a.deadline) - Date.parse(b.deadline))[0] ??
+        null);
+  const nearestTask = getNearestActiveTask(tasks);
+  const nearestCountdown =
+    nearestTask && now !== null
+      ? getCountdown(nearestTask.deadline, now)
+      : null;
+  const totalXp = tasks.reduce((total, task) => total + task.xpAwarded, 0);
+  const activeCount = tasks.filter((task) => !task.completedAt).length;
+
+  return (
+    <div className={`app-frame${overdueTask ? " has-overdue" : ""}`}>
+      <a className="skip-link" href="#main-content">
+        Skip to tasks
+      </a>
+      <HauntedOverlay task={overdueTask} />
+
+      <header className="site-header">
+        <a className="brand" href="#top" aria-label="DeadLine home">
+          <span className="brand-mark" aria-hidden="true">
+            <Ghost stage="whispering" />
+          </span>
+          <span>
+            <strong>DeadLine</strong>
+            <small>Meet the ghost before the deadline.</small>
+          </span>
+        </a>
+
+        <button
+          className="sound-toggle"
+          type="button"
+          aria-pressed={soundEnabled}
+          disabled={!soundReady}
+          onClick={() => setSoundEnabled((enabled) => !enabled)}
+        >
+          <svg aria-hidden="true" viewBox="0 0 24 24">
+            <path d="M5 10v4h4l5 4V6L9 10H5Z" />
+            {soundEnabled ? (
+              <path d="M17 9q3 3 0 6m2-9q6 6 0 12" />
+            ) : (
+              <path d="m17 9 5 6m0-6-5 6" />
+            )}
+          </svg>
+          Sound {soundEnabled ? "on" : "off"}
+        </button>
+      </header>
+
+      <main id="main-content">
+        <section className="hero" id="top" aria-labelledby="page-title">
+          <div>
+            <p className="eyebrow">Deadline tracker for students</p>
+            <h1 id="page-title">See pressure before it becomes panic.</h1>
+            <p className="hero-copy">
+              Every task carries a ghost. The closer its deadline gets, the
+              harder it is to ignore.
+            </p>
+          </div>
+
+          <div className="status-strip" aria-label="Current task status">
+            <div>
+              <span>Active tasks</span>
+              <strong>{isReady ? activeCount : "—"}</strong>
+            </div>
+            <div>
+              <span>Earned XP</span>
+              <strong>{isReady ? totalXp : "—"}</strong>
+            </div>
+            <div className="status-strip__deadline">
+              <span>Nearest active deadline</span>
+              <strong>
+                {!isReady || now === null
+                  ? "Waking the clock"
+                  : nearestCountdown
+                    ? `${nearestCountdown.isOverdue ? "Overdue " : ""}${nearestCountdown.clockLabel}`
+                    : "The room is quiet"}
+              </strong>
+            </div>
+          </div>
+        </section>
+
+        {storageError && (
+          <div className="storage-error" role="alert">
+            {storageError}
+          </div>
+        )}
+
+        <div className="workspace-grid">
+          <aside className="form-panel" aria-label="Add a task">
+            <TaskForm onAdd={handleAdd} disabled={!isReady} />
+          </aside>
+
+          <section className="task-section" aria-labelledby="bound-tasks-title">
+            <div className="section-heading">
+              <div>
+                <p className="eyebrow">The ledger</p>
+                <h2 id="bound-tasks-title">Bound tasks</h2>
+              </div>
+              <span>{tasks.length} total</span>
+            </div>
+
+            {!isReady || now === null ? (
+              <div className="empty-state" aria-busy="true">
+                <Ghost stage="dormant" />
+                <h3>Waking the deadline clock</h3>
+                <p>Your saved tasks are being restored on this device.</p>
+              </div>
+            ) : tasks.length === 0 ? (
+              <div className="empty-state">
+                <Ghost stage="dormant" />
+                <h3>No ghosts have been summoned</h3>
+                <p>
+                  Bind your first task and its ghost will track the time with
+                  you.
+                </p>
+                <button
+                  className="text-button"
+                  type="button"
+                  onClick={() => document.getElementById("task-title")?.focus()}
+                >
+                  Add the first task
+                </button>
+              </div>
+            ) : (
+              <div className="task-list">
+                {tasks.map((task) => (
+                  <TaskCard
+                    key={task.id}
+                    task={task}
+                    now={currentTime}
+                    isExorcising={exorcisingIds.has(task.id)}
+                    onExorcise={handleExorcise}
+                  />
+                ))}
+              </div>
+            )}
+          </section>
+        </div>
+      </main>
+
+      <p className="sr-only" aria-live="polite" aria-atomic="true">
+        {announcement}
+      </p>
+    </div>
+  );
+}
