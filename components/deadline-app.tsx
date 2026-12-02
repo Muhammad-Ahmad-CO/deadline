@@ -32,6 +32,7 @@ import { getGraveyardEntries } from "@/lib/graveyard";
 import { getDashboardStats } from "@/lib/stats";
 import { countEarlierOverdue, getWeekDays } from "@/lib/week";
 import { createTaskId } from "@/lib/ids";
+import { applyTaskEdit } from "@/lib/task-edit";
 import { playExorcismSound } from "@/lib/sound";
 import type { Task, TaskDraft } from "@/types/task";
 
@@ -49,6 +50,7 @@ export function DeadlineApp() {
   const [announcement, setAnnouncement] = useState("");
   const [filter, setFilter] = useState<TaskFilter>("all");
   const [query, setQuery] = useState("");
+  const [editingId, setEditingId] = useState<string | null>(null);
   const [selectedDay, setSelectedDay] = useState<string | null>(null);
   const animationTimers = useRef<number[]>([]);
 
@@ -69,6 +71,41 @@ export function DeadlineApp() {
 
     setTasks((current) => [task, ...current]);
     setAnnouncement(`${task.title} was bound to its deadline.`);
+  };
+
+  const handleSave = (taskId: string, draft: TaskDraft) => {
+    const task = tasks.find((candidate) => candidate.id === taskId);
+    if (!task) {
+      setEditingId(null);
+      return;
+    }
+
+    const updated = applyTaskEdit(task, draft);
+    setTasks((current) =>
+      current.map((candidate) =>
+        candidate.id === taskId ? updated : candidate,
+      ),
+    );
+    if (updated.deadline !== task.deadline) {
+      reminders.resetTask(taskId);
+    }
+    setEditingId(null);
+    setAnnouncement(`${updated.title} was updated.`);
+  };
+
+  const handleDelete = (taskId: string) => {
+    const task = tasks.find((candidate) => candidate.id === taskId);
+    if (!task) {
+      return;
+    }
+
+    setTasks((current) =>
+      current.filter((candidate) => candidate.id !== taskId),
+    );
+    setEditingId((current) => (current === taskId ? null : current));
+    setAnnouncement(`${task.title} was deleted.`);
+    // The deleted card unmounts, so move focus to the list heading.
+    document.getElementById("bound-tasks-title")?.focus();
   };
 
   const handleExorcise = (taskId: string) => {
@@ -270,7 +307,9 @@ export function DeadlineApp() {
             <div className="section-heading">
               <div>
                 <p className="eyebrow">The ledger</p>
-                <h2 id="bound-tasks-title">Bound tasks</h2>
+                <h2 id="bound-tasks-title" tabIndex={-1}>
+                  Bound tasks
+                </h2>
               </div>
               <span>
                 {ready && visibleTasks.length !== tasks.length
@@ -426,7 +465,12 @@ export function DeadlineApp() {
                     task={task}
                     now={currentTime}
                     isExorcising={exorcisingIds.has(task.id)}
+                    isEditing={editingId === task.id}
                     onExorcise={handleExorcise}
+                    onEdit={setEditingId}
+                    onCancelEdit={() => setEditingId(null)}
+                    onSave={handleSave}
+                    onDelete={handleDelete}
                   />
                 ))}
               </div>

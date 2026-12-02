@@ -819,6 +819,101 @@ main {
   transform: translateY(-1px);
 }
 
+.card-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-top: 0.85rem;
+}
+
+.card-actions--secondary {
+  margin-top: 0.6rem;
+}
+
+.action-button {
+  min-width: 2.75rem;
+  min-height: 2.75rem;
+  padding: 0.5rem 0.9rem;
+  border: 1px solid rgb(242 239 230 / 22%);
+  border-radius: 0.38rem;
+  background: transparent;
+  color: var(--bone);
+  font-weight: 700;
+}
+
+.action-button:hover {
+  border-color: var(--bone);
+}
+
+.action-button--primary {
+  border-color: var(--mint);
+  background: var(--mint);
+  color: var(--charcoal);
+}
+
+.action-button--primary:hover {
+  border-color: var(--mint);
+}
+
+.action-button--danger {
+  border-color: var(--danger);
+  background: var(--danger);
+  color: var(--charcoal);
+}
+
+.action-button--danger:hover {
+  border-color: var(--danger);
+}
+
+.action-button--danger-quiet {
+  border-color: rgb(255 90 90 / 40%);
+  color: var(--danger);
+}
+
+.action-button--danger-quiet:hover {
+  border-color: var(--danger);
+}
+
+.delete-confirm {
+  margin-top: 0.6rem;
+  padding: 0.75rem;
+  border-left: 3px solid var(--danger);
+  background: var(--danger-18);
+  font-size: 0.85rem;
+}
+
+.delete-confirm p {
+  margin-bottom: 0;
+}
+
+.delete-confirm .card-actions {
+  margin-top: 0.6rem;
+}
+
+.task-edit-form {
+  display: grid;
+  gap: 0.9rem;
+  margin-top: 0.6rem;
+}
+
+.task-card.task-card--editing {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.task-card.task-card--editing .task-card__apparition {
+  display: none;
+}
+
+.task-card.task-card--editing .task-card__content {
+  padding-right: 0.95rem;
+}
+
+.field-hint {
+  margin-bottom: 0;
+  color: var(--bone-48);
+  font-size: 0.78rem;
+}
+
 .completed-detail {
   display: flex;
   flex-wrap: wrap;

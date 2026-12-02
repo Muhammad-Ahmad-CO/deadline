@@ -1,21 +1,33 @@
 "use client";
 
-import { useState, type CSSProperties, type PointerEvent } from "react";
+import {
+  useEffect,
+  useRef,
+  useState,
+  type CSSProperties,
+  type PointerEvent,
+} from "react";
 
 import { Ghost } from "@/components/ghost";
+import { TaskEditForm } from "@/components/task-edit-form";
 import {
   formatDeadline,
   getCountdown,
   getGhostStage,
   STAGE_LABELS,
 } from "@/lib/deadlines";
-import type { GhostStage, Task } from "@/types/task";
+import type { GhostStage, Task, TaskDraft } from "@/types/task";
 
 interface TaskCardProps {
   task: Task;
   now: number;
   isExorcising: boolean;
+  isEditing: boolean;
   onExorcise: (id: string) => void;
+  onEdit: (id: string) => void;
+  onCancelEdit: () => void;
+  onSave: (id: string, draft: TaskDraft) => void;
+  onDelete: (id: string) => void;
 }
 
 const STAGE_COPY: Record<GhostStage, string> = {
@@ -33,12 +45,43 @@ export function TaskCard({
   task,
   now,
   isExorcising,
+  isEditing,
   onExorcise,
+  onEdit,
+  onCancelEdit,
+  onSave,
+  onDelete,
 }: TaskCardProps) {
   const stage = getGhostStage(task, now);
   const countdown = getCountdown(task.deadline, now);
   const [eyeOffset, setEyeOffset] = useState({ x: 0, y: 0 });
+  const [confirmingDelete, setConfirmingDelete] = useState(false);
+  const editButtonRef = useRef<HTMLButtonElement>(null);
+  const deleteButtonRef = useRef<HTMLButtonElement>(null);
+  const confirmRef = useRef<HTMLDivElement>(null);
+  const restoreEditFocus = useRef(false);
+  const restoreDeleteFocus = useRef(false);
   const tracksPointer = ["appearing", "haunting", "overdue"].includes(stage);
+
+  useEffect(() => {
+    if (!isEditing && restoreEditFocus.current) {
+      restoreEditFocus.current = false;
+      editButtonRef.current?.focus();
+    }
+  }, [isEditing]);
+
+  useEffect(() => {
+    if (confirmingDelete) {
+      confirmRef.current?.focus();
+    } else if (restoreDeleteFocus.current) {
+      restoreDeleteFocus.current = false;
+      deleteButtonRef.current?.focus();
+    }
+  }, [confirmingDelete]);
+
+  const finishEdit = () => {
+    restoreEditFocus.current = true;
+  };
 
   const handlePointerMove = (event: PointerEvent<HTMLElement>) => {
     if (!tracksPointer) {
@@ -56,7 +99,7 @@ export function TaskCard({
 
   return (
     <article
-      className={`task-card task-card--${stage}${isExorcising ? " is-exorcising" : ""}`}
+      className={`task-card task-card--${stage}${isEditing ? " task-card--editing" : ""}${isExorcising ? " is-exorcising" : ""}`}
       onPointerLeave={() => setEyeOffset({ x: 0, y: 0 })}
       onPointerMove={handlePointerMove}
     >
@@ -68,52 +111,130 @@ export function TaskCard({
           </span>
         </div>
 
-        <h3>{task.title}</h3>
-        {task.note && <p className="task-note">{task.note}</p>}
-
-        <div className="deadline-detail">
-          <svg aria-hidden="true" viewBox="0 0 24 24">
-            <circle cx="12" cy="12" r="8" />
-            <path d="M12 7v5l3 2" />
-          </svg>
-          <time dateTime={task.deadline}>{formatDeadline(task.deadline)}</time>
-        </div>
-
-        <div className="stage-copy">
-          <span className="stage-name">{STAGE_LABELS[stage]}</span>
-          <p>{STAGE_COPY[stage]}</p>
-        </div>
-
-        {stage === "exorcised" ? (
-          <div className="completed-detail">
-            <span>
-              Completed {formatDeadline(task.completedAt ?? task.deadline)}
-            </span>
-            <strong>+{task.xpAwarded} XP</strong>
-          </div>
+        {isEditing ? (
+          <TaskEditForm
+            task={task}
+            onSave={(draft) => {
+              finishEdit();
+              onSave(task.id, draft);
+            }}
+            onCancel={() => {
+              finishEdit();
+              onCancelEdit();
+            }}
+          />
         ) : (
           <>
-            <div
-              className="countdown"
-              aria-label={countdown.accessibleLabel}
-              data-overdue={countdown.isOverdue}
-            >
-              <span>
-                {countdown.isOverdue ? "Overdue by" : "Time remaining"}
-              </span>
-              <strong aria-hidden="true">{countdown.clockLabel}</strong>
-            </div>
-            <button
-              className="exorcise-button"
-              type="button"
-              onClick={() => onExorcise(task.id)}
-              disabled={isExorcising}
-            >
+            <h3>{task.title}</h3>
+            {task.note && <p className="task-note">{task.note}</p>}
+
+            <div className="deadline-detail">
               <svg aria-hidden="true" viewBox="0 0 24 24">
-                <path d="m13 2-8 12h6l-1 8 9-13h-6V2Z" />
+                <circle cx="12" cy="12" r="8" />
+                <path d="M12 7v5l3 2" />
               </svg>
-              Exorcise
-            </button>
+              <time dateTime={task.deadline}>
+                {formatDeadline(task.deadline)}
+              </time>
+            </div>
+
+            <div className="stage-copy">
+              <span className="stage-name">{STAGE_LABELS[stage]}</span>
+              <p>{STAGE_COPY[stage]}</p>
+            </div>
+
+            {stage === "exorcised" ? (
+              <div className="completed-detail">
+                <span>
+                  Completed {formatDeadline(task.completedAt ?? task.deadline)}
+                </span>
+                <strong>+{task.xpAwarded} XP</strong>
+              </div>
+            ) : (
+              <>
+                <div
+                  className="countdown"
+                  aria-label={countdown.accessibleLabel}
+                  data-overdue={countdown.isOverdue}
+                >
+                  <span>
+                    {countdown.isOverdue ? "Overdue by" : "Time remaining"}
+                  </span>
+                  <strong aria-hidden="true">{countdown.clockLabel}</strong>
+                </div>
+                <button
+                  className="exorcise-button"
+                  type="button"
+                  onClick={() => onExorcise(task.id)}
+                  disabled={isExorcising}
+                >
+                  <svg aria-hidden="true" viewBox="0 0 24 24">
+                    <path d="m13 2-8 12h6l-1 8 9-13h-6V2Z" />
+                  </svg>
+                  Exorcise
+                </button>
+              </>
+            )}
+
+            {confirmingDelete ? (
+              <div
+                className="delete-confirm"
+                role="group"
+                aria-labelledby={`delete-${task.id.replace(/[^A-Za-z0-9_-]/g, "_")}`}
+                tabIndex={-1}
+                ref={confirmRef}
+                onKeyDown={(event) => {
+                  if (event.key === "Escape") {
+                    restoreDeleteFocus.current = true;
+                    setConfirmingDelete(false);
+                  }
+                }}
+              >
+                <p id={`delete-${task.id.replace(/[^A-Za-z0-9_-]/g, "_")}`}>
+                  Delete this task? This cannot be undone.
+                </p>
+                <div className="card-actions">
+                  <button
+                    className="action-button action-button--danger"
+                    type="button"
+                    onClick={() => onDelete(task.id)}
+                  >
+                    Confirm delete
+                  </button>
+                  <button
+                    className="action-button"
+                    type="button"
+                    onClick={() => {
+                      restoreDeleteFocus.current = true;
+                      setConfirmingDelete(false);
+                    }}
+                  >
+                    Keep
+                  </button>
+                </div>
+              </div>
+            ) : (
+              <div className="card-actions card-actions--secondary">
+                <button
+                  className="action-button"
+                  type="button"
+                  ref={editButtonRef}
+                  onClick={() => onEdit(task.id)}
+                  aria-label={`Edit ${task.title}`}
+                >
+                  Edit
+                </button>
+                <button
+                  className="action-button action-button--danger-quiet"
+                  type="button"
+                  ref={deleteButtonRef}
+                  onClick={() => setConfirmingDelete(true)}
+                  aria-label={`Delete ${task.title}`}
+                >
+                  Delete
+                </button>
+              </div>
+            )}
           </>
         )}
       </div>
