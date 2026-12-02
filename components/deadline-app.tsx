@@ -15,6 +15,13 @@ import {
   getNearestActiveTask,
   getXpAward,
 } from "@/lib/deadlines";
+import {
+  FILTERS,
+  FILTER_LABELS,
+  getFilterCounts,
+  getVisibleTasks,
+  type TaskFilter,
+} from "@/lib/filters";
 import { getDashboardStats } from "@/lib/stats";
 import { createTaskId } from "@/lib/ids";
 import { playExorcismSound } from "@/lib/sound";
@@ -30,6 +37,8 @@ export function DeadlineApp() {
   const now = useDeadlineClock();
   const [exorcisingIds, setExorcisingIds] = useState<Set<string>>(new Set());
   const [announcement, setAnnouncement] = useState("");
+  const [filter, setFilter] = useState<TaskFilter>("all");
+  const [query, setQuery] = useState("");
   const animationTimers = useRef<number[]>([]);
 
   useEffect(() => {
@@ -108,6 +117,14 @@ export function DeadlineApp() {
   const totalXp = tasks.reduce((total, task) => total + task.xpAwarded, 0);
   const ready = isReady && now !== null;
   const dash = ready ? getDashboardStats(tasks, now) : null;
+  const visibleTasks =
+    now === null ? [] : getVisibleTasks(tasks, filter, query, now);
+  const filterCounts =
+    now === null ? null : getFilterCounts(tasks, query, now);
+  const resetFilters = () => {
+    setFilter("all");
+    setQuery("");
+  };
   const dim = (value: string | number | undefined) =>
     dash ? String(value) : "-";
   const stats: {
@@ -249,8 +266,45 @@ export function DeadlineApp() {
                 <p className="eyebrow">The ledger</p>
                 <h2 id="bound-tasks-title">Bound tasks</h2>
               </div>
-              <span>{tasks.length} total</span>
+              <span>
+                {ready && visibleTasks.length !== tasks.length
+                  ? `${visibleTasks.length} of ${tasks.length}`
+                  : `${tasks.length} total`}
+              </span>
             </div>
+
+            {ready && tasks.length > 0 && (
+              <div className="task-controls">
+                <div className="search-field">
+                  <label htmlFor="task-search">Search titles</label>
+                  <input
+                    id="task-search"
+                    type="search"
+                    value={query}
+                    placeholder="Search by title"
+                    autoComplete="off"
+                    onChange={(event) => setQuery(event.target.value)}
+                  />
+                </div>
+                <div className="filter-group" role="group" aria-label="Filter tasks">
+                  {FILTERS.map((key) => (
+                    <button
+                      key={key}
+                      type="button"
+                      className="filter-chip"
+                      aria-pressed={filter === key}
+                      onClick={() => setFilter(key)}
+                    >
+                      {FILTER_LABELS[key]}
+                      <span>{filterCounts?.[key] ?? 0}</span>
+                    </button>
+                  ))}
+                </div>
+                <p className="sr-only" aria-live="polite">
+                  {visibleTasks.length} of {tasks.length} tasks shown.
+                </p>
+              </div>
+            )}
 
             {!isReady || now === null ? (
               <div className="empty-state" aria-busy="true">
@@ -274,9 +328,27 @@ export function DeadlineApp() {
                   Add the first task
                 </button>
               </div>
+            ) : visibleTasks.length === 0 ? (
+              <div className="empty-state">
+                <Ghost stage="dormant" />
+                <h3>No tasks match</h3>
+                <p>
+                  Nothing fits{" "}
+                  {FILTER_LABELS[filter].toLowerCase()}
+                  {query.trim() ? ` with "${query.trim()}"` : ""}. Clear the
+                  filters to see every task.
+                </p>
+                <button
+                  className="text-button"
+                  type="button"
+                  onClick={resetFilters}
+                >
+                  Reset filters
+                </button>
+              </div>
             ) : (
               <div className="task-list">
-                {tasks.map((task) => (
+                {visibleTasks.map((task) => (
                   <TaskCard
                     key={task.id}
                     task={task}
