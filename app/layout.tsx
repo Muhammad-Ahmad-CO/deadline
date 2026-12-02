@@ -2,6 +2,9 @@ import type { Metadata } from "next";
 
 import localFont from "next/font/local";
 
+import { Atmosphere } from "@/components/atmosphere";
+import { MotionProvider } from "@/components/motion-provider";
+
 import "./globals.css";
 
 const inter = localFont({
@@ -46,7 +49,12 @@ export default function RootLayout({
       <head>
         <script dangerouslySetInnerHTML={{ __html: HAUNT_INIT }} />
       </head>
-      <body>{children}</body>
+      <body>
+        <MotionProvider>
+          <Atmosphere />
+          {children}
+        </MotionProvider>
+      </body>
     </html>
   );
 }

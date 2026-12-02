@@ -1,21 +1,77 @@
 @import "tailwindcss";
+@import "tw-animate-css";
 
+/* Palette: charcoal-green base, bone text, mint ghost-glow, violet secondary, warm red danger. */
 :root {
   --font-body: var(--font-inter), Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
   --font-heading: var(--font-fraunces), Fraunces, Georgia, "Times New Roman", serif;
-  --charcoal: #0b0b10;
-  --surface: #15151d;
-  --bone: #f2efe6;
+  --charcoal: #0a100e;
+  --surface: #101a16;
+  --surface-2: #16241e;
+  --line: #24382f;
+  --bone: #e9f1ec;
+  --muted: #9db2a7;
   --mint: #7cffb2;
   --violet: #b79cff;
-  --danger: #ff5a5a;
-  --charcoal-90: rgb(11 11 16 / 90%);
-  --surface-72: rgb(21 21 29 / 72%);
-  --bone-72: rgb(242 239 230 / 72%);
-  --bone-48: rgb(242 239 230 / 48%);
+  --danger: #ff6b6b;
+  --charcoal-90: rgb(10 16 14 / 90%);
+  --surface-72: rgb(16 26 22 / 72%);
+  --bone-72: rgb(233 241 236 / 72%);
+  --bone-48: rgb(233 241 236 / 48%);
   --mint-18: rgb(124 255 178 / 18%);
   --violet-18: rgb(183 156 255 / 18%);
-  --danger-18: rgb(255 90 90 / 18%);
+  --danger-18: rgb(255 107 107 / 18%);
+
+  /* shadcn semantic tokens */
+  --background: var(--charcoal);
+  --foreground: var(--bone);
+  --card: var(--surface);
+  --card-foreground: var(--bone);
+  --popover: var(--surface-2);
+  --popover-foreground: var(--bone);
+  --primary: var(--mint);
+  --primary-foreground: #06100b;
+  --secondary: var(--violet);
+  --secondary-foreground: #120a24;
+  --muted-foreground: var(--muted);
+  --accent: var(--surface-2);
+  --accent-foreground: var(--bone);
+  --destructive: var(--danger);
+  --destructive-foreground: #1a0606;
+  --border: var(--line);
+  --input: var(--line);
+  --ring: var(--mint);
+  --radius: 0.75rem;
+
+  /* Atmosphere */
+  --atmo-glow: rgb(124 255 178 / 10%);
+  --atmo-fog: rgb(150 200 175 / 7%);
+  --atmo-fog-violet: rgb(183 156 255 / 5%);
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--surface-2);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-destructive-foreground: var(--destructive-foreground);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  --radius-md: calc(var(--radius) - 2px);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) + 4px);
 }
 
 * {
@@ -33,41 +89,118 @@ body {
   min-height: 100vh;
   margin: 0;
   overflow-x: hidden;
-  background: var(--charcoal);
   color: var(--bone);
   font-family: var(--font-body), Inter, sans-serif;
   font-size: 1rem;
   line-height: 1.5;
 }
 
-body::before,
-body::after {
+/* Atmosphere layers (components/atmosphere.tsx). Fixed, below content, never interactive. */
+.atmo {
   position: fixed;
   inset: 0;
-  z-index: 90;
+  z-index: -1;
+  overflow: hidden;
   pointer-events: none;
-  content: "";
 }
 
-body::before {
+.atmo-base {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, #0a110e 0%, #0d1612 100%);
+}
+
+.atmo-glow {
+  position: absolute;
+  inset: 0;
   background: radial-gradient(
-    circle at center,
-    transparent 35%,
-    rgb(11 11 16 / 12%) 70%,
-    rgb(11 11 16 / 50%) 100%
+    ellipse 55% 45% at 50% 22%,
+    var(--atmo-glow) 0%,
+    rgb(124 255 178 / 5%) 38%,
+    rgb(124 255 178 / 0%) 72%
   );
 }
 
-body::after {
-  opacity: 0.035;
-  background-image: repeating-linear-gradient(
-    97deg,
-    transparent 0,
-    transparent 3px,
-    var(--bone) 4px,
-    transparent 5px
+.atmo-fog {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+}
+
+.atmo-fog-track {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 200%;
+  height: 100%;
+  background-repeat: repeat-x;
+  background-size: 50% 100%;
+  will-change: transform;
+}
+
+.atmo-fog-a {
+  opacity: 0.9;
+}
+
+.atmo-fog-a .atmo-fog-track {
+  background-image:
+    radial-gradient(ellipse 38% 30% at 22% 62%, var(--atmo-fog), transparent 70%),
+    radial-gradient(ellipse 30% 24% at 70% 80%, var(--atmo-fog), transparent 70%),
+    radial-gradient(ellipse 26% 20% at 88% 40%, var(--atmo-fog-violet), transparent 70%);
+}
+
+.atmo-fog-b {
+  opacity: 0.8;
+}
+
+.atmo-fog-b .atmo-fog-track {
+  background-image:
+    radial-gradient(ellipse 34% 26% at 40% 90%, var(--atmo-fog), transparent 70%),
+    radial-gradient(ellipse 28% 22% at 12% 30%, var(--atmo-fog-violet), transparent 70%),
+    radial-gradient(ellipse 30% 22% at 78% 55%, var(--atmo-fog), transparent 70%);
+}
+
+.atmo-grain {
+  position: absolute;
+  inset: 0;
+  opacity: 0.07;
+  mix-blend-mode: overlay;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n' x='0' y='0' width='100%25' height='100%25'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 1.4 -.2'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)'/%3E%3C/svg%3E");
+  background-size: 160px 160px;
+}
+
+.atmo-vignette {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(
+    ellipse at 50% 40%,
+    transparent 45%,
+    rgb(0 0 0 / 22%) 75%,
+    rgb(0 0 0 / 45%) 100%
   );
-  background-size: 17px 13px;
+}
+
+/* Haunt intensity: calm tones down, off leaves a static background. */
+html[data-haunt="calm"] .atmo-glow {
+  opacity: 0.6;
+}
+
+html[data-haunt="calm"] .atmo-fog {
+  opacity: 0.45;
+}
+
+html[data-haunt="off"] .atmo-fog {
+  display: none;
+}
+
+html[data-haunt="off"] .atmo-glow {
+  opacity: 0.35;
+}
+
+@media (max-width: 639px) {
+  .atmo-fog-b {
+    display: none;
+  }
 }
 
 button,
@@ -282,8 +415,8 @@ main {
   overflow: hidden;
   border: 1px solid rgb(242 239 230 / 12%);
   border-radius: 0.75rem;
-  background: rgb(21 21 29 / 84%);
-  box-shadow: 0 1.1rem 3rem rgb(11 11 16 / 55%);
+  background: rgb(16 26 22 / 84%);
+  box-shadow: 0 1.1rem 3rem rgb(10 16 14 / 55%);
 }
 
 .dashboard__stats {
@@ -379,8 +512,8 @@ main {
   min-width: 0;
   border: 1px solid rgb(242 239 230 / 11%);
   border-radius: 0.75rem;
-  background: rgb(21 21 29 / 76%);
-  box-shadow: 0 1.5rem 4rem rgb(11 11 16 / 50%);
+  background: rgb(16 26 22 / 76%);
+  box-shadow: 0 1.5rem 4rem rgb(10 16 14 / 50%);
 }
 
 .form-panel {
@@ -449,7 +582,7 @@ main {
   padding: 0.72rem 0.78rem;
   border: 1px solid rgb(183 156 255 / 26%);
   border-radius: 0.38rem;
-  background: rgb(11 11 16 / 78%);
+  background: rgb(10 16 14 / 78%);
   color: var(--bone);
 }
 
@@ -573,7 +706,7 @@ main {
   border: 1px solid rgb(242 239 230 / 12%);
   border-radius: 0.62rem;
   background: var(--surface);
-  box-shadow: 0 0.9rem 2.3rem rgb(11 11 16 / 38%);
+  box-shadow: 0 0.9rem 2.3rem rgb(10 16 14 / 38%);
   transition: opacity 180ms ease;
 }
 
@@ -615,7 +748,7 @@ main {
 
 .task-card--haunting,
 .task-card--overdue {
-  border-color: rgb(255 90 90 / 55%);
+  border-color: rgb(255 107 107 / 55%);
 }
 
 .task-card--haunting::before,
@@ -629,7 +762,7 @@ main {
 
 .task-card--exorcised {
   border-color: rgb(124 255 178 / 24%);
-  background: rgb(21 21 29 / 68%);
+  background: rgb(16 26 22 / 68%);
 }
 
 .task-card__content,
@@ -677,7 +810,7 @@ main {
 }
 
 .priority--high {
-  border-color: rgb(255 90 90 / 35%);
+  border-color: rgb(255 107 107 / 35%);
   color: var(--danger);
 }
 
@@ -865,7 +998,7 @@ main {
 }
 
 .action-button--danger-quiet {
-  border-color: rgb(255 90 90 / 40%);
+  border-color: rgb(255 107 107 / 40%);
   color: var(--danger);
 }
 
@@ -1067,13 +1200,13 @@ main {
 
 .ghost--haunting {
   color: var(--danger);
-  filter: drop-shadow(0 0 1.2rem rgb(255 90 90 / 24%));
+  filter: drop-shadow(0 0 1.2rem rgb(255 107 107 / 24%));
   animation: ghost-haunt 2.2s ease-in-out infinite;
 }
 
 .ghost--overdue {
   color: var(--danger);
-  filter: drop-shadow(0 0 1.5rem rgb(255 90 90 / 30%));
+  filter: drop-shadow(0 0 1.5rem rgb(255 107 107 / 30%));
   animation: ghost-haunt 1.8s ease-in-out infinite;
 }
 
@@ -1135,8 +1268,8 @@ main {
   border: 1px solid var(--danger);
   border-top: 0;
   border-radius: 0 0 0.65rem 0.65rem;
-  background: rgb(21 21 29 / 96%);
-  box-shadow: 0 0.8rem 2.5rem rgb(255 90 90 / 22%);
+  background: rgb(16 26 22 / 96%);
+  box-shadow: 0 0.8rem 2.5rem rgb(255 107 107 / 22%);
   pointer-events: none;
 }
 
@@ -1724,7 +1857,7 @@ html[data-haunt="off"] .is-exorcising .task-card__apparition .ghost {
   padding: 0.72rem 0.78rem;
   border: 1px solid rgb(183 156 255 / 26%);
   border-radius: 0.5rem;
-  background: rgb(11 11 16 / 70%);
+  background: rgb(10 16 14 / 70%);
   color: var(--bone);
 }
 
@@ -1851,7 +1984,7 @@ html[data-haunt="off"] .is-exorcising .task-card__apparition .ghost {
 
 .week-day--overdue .week-day__marker {
   background: var(--danger);
-  box-shadow: 0 0 8px rgb(255 90 90 / 55%);
+  box-shadow: 0 0 8px rgb(255 107 107 / 55%);
 }
 
 .week-day--done .week-day__marker {
@@ -1904,7 +2037,7 @@ html[data-haunt="off"] .is-exorcising .task-card__apparition .ghost {
 }
 
 .earlier-button {
-  border: 1px solid rgb(255 90 90 / 45%);
+  border: 1px solid rgb(255 107 107 / 45%);
   background: var(--danger-18);
   color: var(--bone);
 }
@@ -1960,8 +2093,8 @@ html[data-haunt="off"] .is-exorcising .task-card__apparition .ghost {
   border-radius: 0.75rem;
   background:
     linear-gradient(180deg, rgb(183 156 255 / 6%), transparent 9rem),
-    rgb(21 21 29 / 76%);
-  box-shadow: 0 1.5rem 4rem rgb(11 11 16 / 50%);
+    rgb(16 26 22 / 76%);
+  box-shadow: 0 1.5rem 4rem rgb(10 16 14 / 50%);
 }
 
 .graveyard .section-heading {
@@ -1985,7 +2118,7 @@ html[data-haunt="off"] .is-exorcising .task-card__apparition .ghost {
   padding: 0.8rem 0.9rem;
   border: 1px solid rgb(242 239 230 / 8%);
   border-radius: 0.6rem;
-  background: rgb(11 11 16 / 46%);
+  background: rgb(10 16 14 / 46%);
   box-shadow: 0 0.6rem 1.4rem rgb(0 0 0 / 30%);
 }
 
@@ -2139,8 +2272,8 @@ html[data-haunt="off"] .is-exorcising .task-card__apparition .ghost {
   padding: 1.1rem;
   border: 1px solid rgb(242 239 230 / 10%);
   border-radius: 0.75rem;
-  background: rgb(21 21 29 / 76%);
-  box-shadow: 0 1.5rem 4rem rgb(11 11 16 / 50%);
+  background: rgb(16 26 22 / 76%);
+  box-shadow: 0 1.5rem 4rem rgb(10 16 14 / 50%);
 }
 
 .data-panel__actions {
