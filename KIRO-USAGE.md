@@ -43,7 +43,7 @@ After the first version, the interface was redesigned in a second pass.
 - **Coder sub-agents:** steps 1 to 9 were each run by a coder sub-agent, and each was committed and pushed separately. The commits are, in order: design foundation and atmosphere (`f51e2e2`), hero ghost and stage strip (`89caad2`), sample tasks (`bbbf405`), animated dashboard (`5b8dea1`), task cards (`36e6e5f`), exorcism burst (`097d7d5`), controls, graveyard and overdue banner (`3eeaa67`), settings panel, form and reveals (`eac2652`), and the bundle and reduced-motion audit (`097b4f0`). Most commit messages record the first-load JS size after the step.
 - **Step 10:** this documentation update.
 - **Not done yet:** the screenshot QA rounds and the final gate are later steps. Redesign steps were checked with `npm run build`, `npm run typecheck` and Node logic scripts only, with no browser check of the new UI.
-- **Steering and code differ in one place:** the steering file says to use `domAnimation`, but `components/motion-provider.tsx` uses the smaller `domMin` feature set. The steering file has not been updated to match.
+- **Steering and code now agree:** both use the smaller `domMin` feature set in `components/motion-provider.tsx`.
 
 ## Agent hook
 

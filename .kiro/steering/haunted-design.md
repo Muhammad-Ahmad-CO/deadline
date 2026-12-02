@@ -21,7 +21,7 @@ Apply these rules to every DeadLine UI change.
 
 ## Motion and sound
 
-- Use `framer-motion` only through `LazyMotion` with `domAnimation` and `m.*` components (`components/motion-provider.tsx`). Do not import `motion.*` or use `import *`.
+- Use `framer-motion` only through `LazyMotion` with `domMin` and `m.*` components (`components/motion-provider.tsx`). Do not import `motion.*` or use `import *`.
 - Animate transform and opacity only. Never animate layout properties, filters or shadows.
 - Honor the settings contract: `html[data-haunt="full|calm|off"]` and `html[data-motion="reduced"]` are set before paint by the inline script in `app/layout.tsx` and by `hooks/use-haunt-settings.ts`. Calm tones down opacity and speed. Off removes ambient motion (fog drift, float, shake) and keeps a static background. Reduced removes floating, travel, drifting, flicker and particle movement; short opacity fades remain. Read the state with `useAmbientMotion()`.
 - Keep sound off by default. Generate any sound locally and play it only after direct user interaction.
