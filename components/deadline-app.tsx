@@ -480,30 +480,38 @@ export function DeadlineApp() {
 
         {ready && <Graveyard entries={getGraveyardEntries(tasks)} />}
 
-        <HauntControls
-          settings={haunt.settings}
-          osReduced={haunt.osReduced}
-          soundEnabled={soundEnabled}
-          disabled={!haunt.isReady || !soundReady}
-          onIntensity={(intensity) =>
-            haunt.setSettings((current) => ({ ...current, intensity }))
-          }
-          onReduceMotion={(reduceMotion) =>
-            haunt.setSettings((current) => ({ ...current, reduceMotion }))
-          }
-          onSound={setSoundEnabled}
-        />
+        <section className="settings" aria-labelledby="settings-title">
+          <div className="settings__heading">
+            <p className="eyebrow">Settings</p>
+            <h2 id="settings-title">Atmosphere, alerts and backup</h2>
+          </div>
+          <div className="settings__grid">
+            <HauntControls
+              settings={haunt.settings}
+              osReduced={haunt.osReduced}
+              soundEnabled={soundEnabled}
+              disabled={!haunt.isReady || !soundReady}
+              onIntensity={(intensity) =>
+                haunt.setSettings((current) => ({ ...current, intensity }))
+              }
+              onReduceMotion={(reduceMotion) =>
+                haunt.setSettings((current) => ({ ...current, reduceMotion }))
+              }
+              onSound={setSoundEnabled}
+            />
 
-        <RemindersPanel status={reminders.status} onEnable={reminders.enable} />
+            <RemindersPanel status={reminders.status} onEnable={reminders.enable} />
 
-        <DataTransfer
-          tasks={tasks}
-          disabled={!ready}
-          onApply={(next) => {
-            setTasks(next);
-            setSelectedDay(null);
-          }}
-        />
+            <DataTransfer
+              tasks={tasks}
+              disabled={!ready}
+              onApply={(next) => {
+                setTasks(next);
+                setSelectedDay(null);
+              }}
+            />
+          </div>
+        </section>
       </main>
 
       <p className="sr-only" aria-live="polite" aria-atomic="true">
