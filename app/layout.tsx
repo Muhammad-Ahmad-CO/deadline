@@ -9,6 +9,7 @@ const inter = localFont({
   variable: "--font-inter",
   weight: "100 900",
   display: "swap",
+  adjustFontFallback: "Arial",
 });
 
 const fraunces = localFont({
@@ -16,6 +17,7 @@ const fraunces = localFont({
   variable: "--font-fraunces",
   weight: "100 900",
   display: "swap",
+  adjustFontFallback: "Times New Roman",
 });
 
 export const metadata: Metadata = {
