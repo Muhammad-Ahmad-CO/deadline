@@ -15,6 +15,7 @@ import {
   getNearestActiveTask,
   getXpAward,
 } from "@/lib/deadlines";
+import { getDashboardStats } from "@/lib/stats";
 import { createTaskId } from "@/lib/ids";
 import { playExorcismSound } from "@/lib/sound";
 import type { Task, TaskDraft } from "@/types/task";
@@ -105,7 +106,51 @@ export function DeadlineApp() {
       ? getCountdown(nearestTask.deadline, now)
       : null;
   const totalXp = tasks.reduce((total, task) => total + task.xpAwarded, 0);
-  const activeCount = tasks.filter((task) => !task.completedAt).length;
+  const ready = isReady && now !== null;
+  const dash = ready ? getDashboardStats(tasks, now) : null;
+  const dim = (value: string | number | undefined) =>
+    dash ? String(value) : "-";
+  const stats: {
+    label: string;
+    value: string;
+    hint: string;
+    tone?: "danger" | "mint";
+  }[] = [
+    {
+      label: "Total",
+      value: dim(dash?.total),
+      hint: "All tasks, active and finished",
+    },
+    {
+      label: "Overdue",
+      value: dim(dash?.overdue),
+      hint: "Active tasks past their deadline",
+      tone: dash && dash.overdue > 0 ? "danger" : undefined,
+    },
+    {
+      label: "Exorcised",
+      value: dim(dash?.exorcised),
+      hint: "Completed tasks",
+    },
+    {
+      label: "On-time rate",
+      value: !dash
+        ? "-"
+        : dash.onTimeRate === null
+          ? "No data"
+          : `${dash.onTimeRate}%`,
+      hint:
+        dash && dash.onTimeRate !== null
+          ? `${dash.onTimeCount} of ${dash.exorcised} done by deadline`
+          : "Exorcise a task to start measuring",
+    },
+    {
+      label: "Current streak",
+      value: dim(dash?.currentStreak),
+      hint: "Latest completions in a row finished on time",
+      tone: dash && dash.currentStreak > 0 ? "mint" : undefined,
+    },
+  ];
 
   return (
     <div className={`app-frame${overdueTask ? " has-overdue" : ""}`}>
@@ -154,17 +199,23 @@ export function DeadlineApp() {
               harder it is to ignore.
             </p>
           </div>
+        </section>
 
-          <div className="status-strip" aria-label="Current task status">
-            <div>
-              <span>Active tasks</span>
-              <strong>{isReady ? activeCount : "—"}</strong>
-            </div>
-            <div>
-              <span>Earned XP</span>
-              <strong>{isReady ? totalXp : "—"}</strong>
-            </div>
-            <div className="status-strip__deadline">
+        <section className="dashboard" aria-label="Dashboard">
+          <dl className="dashboard__stats">
+            {stats.map((stat) => (
+              <div
+                key={stat.label}
+                className={`dashboard__stat${stat.tone ? ` dashboard__stat--${stat.tone}` : ""}`}
+              >
+                <dt>{stat.label}</dt>
+                <dd>{stat.value}</dd>
+                <p>{stat.hint}</p>
+              </div>
+            ))}
+          </dl>
+          <div className="dashboard__footer">
+            <p>
               <span>Nearest active deadline</span>
               <strong>
                 {!isReady || now === null
@@ -173,7 +224,11 @@ export function DeadlineApp() {
                     ? `${nearestCountdown.isOverdue ? "Overdue " : ""}${nearestCountdown.clockLabel}`
                     : "The room is quiet"}
               </strong>
-            </div>
+            </p>
+            <p>
+              <span>Earned XP</span>
+              <strong>{isReady ? totalXp : "-"}</strong>
+            </p>
           </div>
         </section>
 
