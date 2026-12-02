@@ -188,7 +188,7 @@ export function DeadlineApp() {
         next.delete(taskId);
         return next;
       });
-    }, 900);
+    }, 1200);
     animationTimers.current.push(timer);
   };
 

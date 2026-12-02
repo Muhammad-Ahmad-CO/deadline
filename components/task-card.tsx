@@ -1,6 +1,8 @@
 "use client";
 
 import {
+  lazy,
+  Suspense,
   useEffect,
   useRef,
   useState,
@@ -46,7 +48,10 @@ const STAGE_COPY: Record<GhostStage, string> = {
   exorcised: "The deadline is quiet. This task stays as proof of completion.",
 };
 
-const PARTICLES = Array.from({ length: 12 }, (_, index) => index);
+const loadBurst = () => import("@/components/exorcism-burst");
+
+// Separate chunk (React.lazy, only mounted client-side while exorcising): fetched on hover or focus of Exorcise, or on first exorcise.
+const ExorcismBurst = lazy(loadBurst);
 
 export function TaskCard({
   task,
@@ -212,6 +217,8 @@ export function TaskCard({
                   <Button
                     type="button"
                     onClick={() => onExorcise(task.id)}
+                    onPointerEnter={() => void loadBurst()}
+                    onFocus={() => void loadBurst()}
                     disabled={isExorcising}
                   >
                     <Zap aria-hidden="true" />
@@ -304,19 +311,9 @@ export function TaskCard({
       </div>
 
       {isExorcising && (
-        <div className="particle-burst" aria-hidden="true">
-          {PARTICLES.map((particle) => {
-            const angle = (particle / PARTICLES.length) * Math.PI * 2;
-            const distance = 54 + (particle % 3) * 13;
-            const style = {
-              "--particle-x": `${Math.cos(angle) * distance}px`,
-              "--particle-y": `${Math.sin(angle) * distance}px`,
-              "--particle-delay": `${(particle % 4) * 22}ms`,
-            } as CSSProperties;
-
-            return <span key={particle} style={style} />;
-          })}
-        </div>
+        <Suspense fallback={null}>
+          <ExorcismBurst taskId={task.id} xp={task.xpAwarded ?? 0} />
+        </Suspense>
       )}
     </article>
   );
