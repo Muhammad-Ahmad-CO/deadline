@@ -7,6 +7,7 @@ import { Ghost } from "@/components/ghost";
 import { Graveyard } from "@/components/graveyard";
 import { HauntControls } from "@/components/haunt-controls";
 import { HauntedOverlay } from "@/components/haunted-overlay";
+import { Hero } from "@/components/hero";
 import { RemindersPanel } from "@/components/reminders-panel";
 import { TaskCard } from "@/components/task-card";
 import { TaskForm } from "@/components/task-form";
@@ -28,6 +29,7 @@ import {
   getVisibleTasks,
   type TaskFilter,
 } from "@/lib/filters";
+import { getHeroState } from "@/lib/hero";
 import { getGraveyardEntries } from "@/lib/graveyard";
 import { getDashboardStats } from "@/lib/stats";
 import { countEarlierOverdue, getWeekDays } from "@/lib/week";
@@ -157,6 +159,7 @@ export function DeadlineApp() {
           .filter((task) => getGhostStage(task, now) === "overdue")
           .sort((a, b) => Date.parse(a.deadline) - Date.parse(b.deadline))[0] ??
         null);
+  const heroState = getHeroState(isReady ? tasks : [], now);
   const nearestTask = getNearestActiveTask(tasks);
   const nearestCountdown =
     nearestTask && now !== null
@@ -250,16 +253,7 @@ export function DeadlineApp() {
       </header>
 
       <main id="main-content">
-        <section className="hero" id="top" aria-labelledby="page-title">
-          <div>
-            <p className="eyebrow">Deadline tracker for students</p>
-            <h1 id="page-title">See pressure before it becomes panic.</h1>
-            <p className="hero-copy">
-              Every task carries a ghost. The closer its deadline gets, the
-              harder it is to ignore.
-            </p>
-          </div>
-        </section>
+        <Hero state={heroState} />
 
         <section className="dashboard" aria-label="Dashboard">
           <dl className="dashboard__stats">

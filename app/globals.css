@@ -382,12 +382,6 @@ main {
   stroke-width: 1.5;
 }
 
-.hero {
-  display: grid;
-  gap: 1.4rem;
-  padding: 2.5rem 0 1.5rem;
-}
-
 .eyebrow {
   margin-bottom: 0.55rem;
   color: var(--mint);
@@ -395,19 +389,6 @@ main {
   font-weight: 800;
   letter-spacing: 0.16em;
   text-transform: uppercase;
-}
-
-.hero h1 {
-  max-width: 13ch;
-  margin-bottom: 0.85rem;
-  font-size: clamp(2.3rem, 9vw, 5.5rem);
-}
-
-.hero-copy {
-  max-width: 43rem;
-  margin-bottom: 0;
-  color: var(--bone-72);
-  font-size: clamp(1rem, 2.4vw, 1.2rem);
 }
 
 .dashboard {
@@ -1517,10 +1498,6 @@ main {
     padding-inline: 2rem;
   }
 
-  .hero {
-    padding-block: 4rem 2rem;
-  }
-
   .workspace-grid {
     grid-template-columns: minmax(19rem, 24rem) minmax(0, 1fr);
     gap: 1.25rem;
@@ -1559,10 +1536,6 @@ main {
   .sound-toggle {
     padding-inline: 0.65rem;
     font-size: 0.72rem;
-  }
-
-  .hero {
-    padding-top: 2rem;
   }
 
   .task-card {

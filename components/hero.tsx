@@ -1,0 +1,60 @@
+import { Plus } from "lucide-react";
+
+import { Ghost } from "@/components/ghost";
+import { StageStrip } from "@/components/stage-strip";
+import { Button } from "@/components/ui/button";
+import type { HeroState } from "@/lib/hero";
+
+export function Hero({ state }: { state: HeroState }) {
+  return (
+    <section
+      id="top"
+      aria-labelledby="page-title"
+      className="grid items-center gap-5 py-5 md:grid-cols-[minmax(0,1fr)_auto] md:gap-10 md:py-10"
+    >
+      <div className="flex flex-col items-center md:order-2">
+        <div className="pointer-events-none flex w-[clamp(9.5rem,46vw,12.5rem)] justify-center md:w-[17rem] lg:w-[19rem]">
+          <Ghost stage={state.stage} variant="hero" className="w-full" />
+        </div>
+        <p
+          className="mt-2 max-w-[18rem] break-words text-center text-sm text-muted-foreground"
+          aria-live="polite"
+        >
+          <span className="sr-only">Nearest deadline: </span>
+          {state.caption}
+        </p>
+      </div>
+
+      <div className="min-w-0 md:order-1">
+        <p className="mb-2 text-xs font-extrabold uppercase tracking-[0.16em] text-primary">
+          Deadline tracker for students
+        </p>
+        <h1
+          id="page-title"
+          className="mb-3 max-w-[18ch] text-[clamp(2rem,6vw,3rem)] leading-[1.08]"
+        >
+          See pressure before it becomes panic.
+        </h1>
+        <p className="mb-4 max-w-[34rem] text-base text-muted-foreground">
+          Every task carries a ghost. The closer its deadline, the harder it is
+          to ignore.
+        </p>
+        <Button
+          type="button"
+          size="lg"
+          onClick={() => {
+            const title = document.getElementById("task-title");
+            title?.scrollIntoView({ block: "center" });
+            title?.focus();
+          }}
+        >
+          <Plus aria-hidden="true" />
+          Add a deadline
+        </Button>
+        <div className="mt-5">
+          <StageStrip active={state.stage} />
+        </div>
+      </div>
+    </section>
+  );
+}
