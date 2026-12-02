@@ -25,6 +25,7 @@ import {
 } from "@/lib/filters";
 import { getGraveyardEntries } from "@/lib/graveyard";
 import { getDashboardStats } from "@/lib/stats";
+import { countEarlierOverdue, getWeekDays } from "@/lib/week";
 import { createTaskId } from "@/lib/ids";
 import { playExorcismSound } from "@/lib/sound";
 import type { Task, TaskDraft } from "@/types/task";
@@ -41,6 +42,7 @@ export function DeadlineApp() {
   const [announcement, setAnnouncement] = useState("");
   const [filter, setFilter] = useState<TaskFilter>("all");
   const [query, setQuery] = useState("");
+  const [selectedDay, setSelectedDay] = useState<string | null>(null);
   const animationTimers = useRef<number[]>([]);
 
   useEffect(() => {
@@ -120,12 +122,23 @@ export function DeadlineApp() {
   const ready = isReady && now !== null;
   const dash = ready ? getDashboardStats(tasks, now) : null;
   const visibleTasks =
-    now === null ? [] : getVisibleTasks(tasks, filter, query, now);
+    now === null ? [] : getVisibleTasks(tasks, filter, query, now, selectedDay);
   const filterCounts =
-    now === null ? null : getFilterCounts(tasks, query, now);
+    now === null ? null : getFilterCounts(tasks, query, now, selectedDay);
+  const weekDays = now === null ? [] : getWeekDays(tasks, now);
+  const earlierCount = now === null ? 0 : countEarlierOverdue(tasks, now);
+  const selectedDayLabel =
+    weekDays.find((day) => day.key === selectedDay)?.fullLabel ?? null;
+  const toggleDay = (key: string) =>
+    setSelectedDay((current) => (current === key ? null : key));
+  const showEarlier = () => {
+    setSelectedDay(null);
+    setFilter("overdue");
+  };
   const resetFilters = () => {
     setFilter("all");
     setQuery("");
+    setSelectedDay(null);
     // The Reset button unmounts once tasks show again, so keep focus in the controls.
     document.getElementById("task-search")?.focus();
   };
@@ -304,6 +317,63 @@ export function DeadlineApp() {
                     </button>
                   ))}
                 </div>
+                <div className="week" role="group" aria-label="Next 7 days">
+                  <ul className="week__days">
+                    {weekDays.map((day) => (
+                      <li key={day.key}>
+                        <button
+                          type="button"
+                          className={`week-day week-day--${day.urgency}${day.isToday ? " week-day--today" : ""}`}
+                          aria-pressed={selectedDay === day.key}
+                          aria-label={`${day.fullLabel}, ${
+                            day.count === 0
+                              ? "no deadlines"
+                              : `${day.count} ${day.count === 1 ? "task" : "tasks"} due${
+                                  day.urgency === "overdue"
+                                    ? ", overdue"
+                                    : day.urgency === "done"
+                                      ? ", all exorcised"
+                                      : ""
+                                }`
+                          }`}
+                          onClick={() => toggleDay(day.key)}
+                        >
+                          <span className="week-day__name">{day.weekday}</span>
+                          <span className="week-day__date">{day.dateLabel}</span>
+                          <span className="week-day__marker" aria-hidden="true" />
+                          <span className="week-day__count" aria-hidden="true">
+                            {day.count}
+                          </span>
+                        </button>
+                      </li>
+                    ))}
+                  </ul>
+                  <div className="week__meta">
+                    {earlierCount > 0 && (
+                      <button
+                        type="button"
+                        className="earlier-button"
+                        onClick={showEarlier}
+                      >
+                        Earlier
+                        <span>{earlierCount} overdue</span>
+                      </button>
+                    )}
+                    {selectedDay && selectedDayLabel && (
+                      <button
+                        type="button"
+                        className="day-chip"
+                        onClick={() => setSelectedDay(null)}
+                        aria-label={`Remove day filter, ${selectedDayLabel}`}
+                      >
+                        {selectedDayLabel}
+                        <svg aria-hidden="true" viewBox="0 0 24 24">
+                          <path d="m6 6 12 12M18 6 6 18" />
+                        </svg>
+                      </button>
+                    )}
+                  </div>
+                </div>
                 <p className="sr-only" aria-live="polite">
                   {visibleTasks.length} of {tasks.length} tasks shown.
                 </p>
@@ -337,9 +407,13 @@ export function DeadlineApp() {
                 <Ghost stage="dormant" />
                 <h3>No tasks match</h3>
                 <p>
-                  {filter === "all"
+                  {filter === "all" && !selectedDay
                     ? `No task titles match "${query.trim()}".`
-                    : `Nothing fits ${FILTER_LABELS[filter].toLowerCase()}${
+                    : `Nothing fits ${
+                        filter === "all"
+                          ? "the current filters"
+                          : FILTER_LABELS[filter].toLowerCase()
+                      }${selectedDayLabel ? ` on ${selectedDayLabel}` : ""}${
                         query.trim() ? ` with "${query.trim()}"` : ""
                       }.`}{" "}
                   Clear the filters to see every task.

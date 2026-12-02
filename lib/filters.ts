@@ -1,5 +1,7 @@
 import type { Task } from "@/types/task";
 
+import { matchesDay } from "@/lib/week";
+
 export const FILTERS = ["all", "today", "overdue", "exorcised"] as const;
 export type TaskFilter = (typeof FILTERS)[number];
 
@@ -59,8 +61,11 @@ export function getFilterCounts(
   tasks: Task[],
   query: string,
   now: number,
+  day: string | null = null,
 ): Record<TaskFilter, number> {
-  const searched = tasks.filter((task) => matchesSearch(task, query));
+  const searched = tasks.filter(
+    (task) => matchesSearch(task, query) && matchesDay(task, day),
+  );
   return {
     all: searched.length,
     today: searched.filter((t) => matchesFilter(t, "today", now)).length,
@@ -75,10 +80,15 @@ export function getVisibleTasks(
   filter: TaskFilter,
   query: string,
   now: number,
+  day: string | null = null,
 ): Task[] {
+  // The selected day is an extra AND constraint on top of chip and search.
   return sortByUrgency(
     tasks.filter(
-      (task) => matchesFilter(task, filter, now) && matchesSearch(task, query),
+      (task) =>
+        matchesFilter(task, filter, now) &&
+        matchesSearch(task, query) &&
+        matchesDay(task, day),
     ),
   );
 }

@@ -1464,6 +1464,180 @@ main {
   }
 }
 
+/* Week strip: 7 local days, grid so it never overflows */
+.week {
+  display: grid;
+  gap: 0.6rem;
+  min-width: 0;
+}
+
+.week__days {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 0.3rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.week__days li {
+  min-width: 0;
+}
+
+.week-day {
+  display: grid;
+  justify-items: center;
+  gap: 0.2rem;
+  width: 100%;
+  min-height: 4.6rem;
+  padding: 0.5rem 0.1rem;
+  border: 1px solid rgb(183 156 255 / 22%);
+  border-radius: 0.5rem;
+  background: var(--surface-72);
+  color: var(--bone);
+  cursor: pointer;
+  box-shadow: 0 6px 14px rgb(0 0 0 / 35%);
+  transition: transform 160ms ease, opacity 160ms ease;
+}
+
+.week-day:active {
+  transform: translateY(1px);
+}
+
+.week-day__name {
+  font-size: 0.64rem;
+  font-weight: 750;
+  letter-spacing: 0;
+  text-transform: uppercase;
+  color: var(--bone-72);
+}
+
+.week-day__date {
+  font-size: 0.66rem;
+  color: var(--bone-48);
+  white-space: nowrap;
+}
+
+.week-day__count {
+  font-family: var(--font-heading);
+  font-size: 1.1rem;
+  font-variant-numeric: tabular-nums;
+  line-height: 1;
+}
+
+.week-day__marker {
+  width: 1.1rem;
+  height: 0.28rem;
+  border-radius: 999px;
+  background: rgb(242 239 230 / 14%);
+}
+
+.week-day--active .week-day__marker {
+  background: var(--violet);
+}
+
+.week-day--overdue .week-day__marker {
+  background: var(--danger);
+  box-shadow: 0 0 8px rgb(255 90 90 / 55%);
+}
+
+.week-day--done .week-day__marker {
+  background: var(--mint);
+}
+
+.week-day--none {
+  opacity: 0.5;
+}
+
+.week-day--none .week-day__count {
+  color: var(--bone-48);
+}
+
+.week-day--today {
+  border-color: rgb(183 156 255 / 55%);
+}
+
+.week-day[aria-pressed="true"] {
+  border-color: var(--mint);
+  background: var(--mint-18);
+  opacity: 1;
+}
+
+.week__meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  min-width: 0;
+  empty-cells: show;
+}
+
+.week__meta:empty {
+  display: none;
+}
+
+.earlier-button,
+.day-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-height: 2.75rem;
+  max-width: 100%;
+  padding: 0 0.85rem;
+  border-radius: 999px;
+  font-size: 0.82rem;
+  font-weight: 700;
+  cursor: pointer;
+  text-align: left;
+}
+
+.earlier-button {
+  border: 1px solid rgb(255 90 90 / 45%);
+  background: var(--danger-18);
+  color: var(--bone);
+}
+
+.earlier-button span {
+  color: var(--danger);
+  font-variant-numeric: tabular-nums;
+}
+
+.day-chip {
+  border: 1px solid var(--mint);
+  background: var(--mint-18);
+  color: var(--bone);
+}
+
+.day-chip svg {
+  flex: none;
+  width: 0.9rem;
+  height: 0.9rem;
+  fill: none;
+  stroke: var(--mint);
+  stroke-width: 2.4;
+  stroke-linecap: round;
+}
+
+@media (min-width: 760px) {
+  .week-day {
+    min-height: 5.4rem;
+  }
+
+  .week-day__name {
+    font-size: 0.78rem;
+    letter-spacing: 0.03em;
+  }
+
+  .week-day__date {
+    font-size: 0.76rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .week-day {
+    transition: none;
+  }
+}
+
 /* Graveyard: calm record of exorcised tasks */
 .graveyard {
   min-width: 0;
