@@ -1,7 +1,11 @@
 "use client";
 
+import { Ghost as GhostIcon } from "lucide-react";
 import { useRef } from "react";
 
+import { Label } from "@/components/ui/label";
+import { Switch } from "@/components/ui/switch";
+import { cn } from "@/lib/utils";
 import {
   INTENSITIES,
   INTENSITY_LABELS,
@@ -50,20 +54,18 @@ export function HauntControls({
   };
 
   return (
-    <section className="data-panel haunt-controls" aria-labelledby="haunt-title">
-      <div className="section-heading">
-        <div>
-          <p className="eyebrow">Atmosphere</p>
-          <h2 id="haunt-title">Haunt controls</h2>
-        </div>
-      </div>
+    <section aria-labelledby="haunt-title" className="min-w-0">
+      <h3 id="haunt-title" className="flex items-center gap-2 text-xl">
+        <GhostIcon aria-hidden="true" className="size-5 text-violet" />
+        Haunt controls
+      </h3>
 
-      <div className="haunt-controls__group">
-        <span id="haunt-intensity-label" className="haunt-controls__label">
+      <div className="mt-4 grid justify-items-start gap-2">
+        <span id="haunt-intensity-label" className="text-sm font-semibold text-bone-72">
           Haunting intensity
         </span>
         <div
-          className="segmented"
+          className="inline-grid max-w-full grid-cols-3 gap-1 rounded-lg border border-border bg-background/60 p-1"
           role="radiogroup"
           aria-labelledby="haunt-intensity-label"
         >
@@ -75,7 +77,12 @@ export function HauntControls({
               }}
               type="button"
               role="radio"
-              className="segmented__option"
+              className={cn(
+                "min-h-11 min-w-[4.25rem] rounded-md px-3 text-sm font-semibold outline-none transition-[color,background-color,transform] focus-visible:ring-[3px] focus-visible:ring-ring/60 active:scale-[.97]",
+                settings.intensity === key
+                  ? "bg-mint-18 text-mint"
+                  : "text-bone-72 hover:bg-accent hover:text-foreground",
+              )}
               aria-checked={settings.intensity === key}
               tabIndex={settings.intensity === key ? 0 : -1}
               disabled={disabled}
@@ -86,39 +93,43 @@ export function HauntControls({
             </button>
           ))}
         </div>
-        <p className="haunt-controls__hint">
+        <p className="m-0 text-sm text-bone-48">
           {INTENSITY_HINT[settings.intensity]}
         </p>
       </div>
 
-      <div className="haunt-controls__toggles">
-        <div className="haunt-controls__group">
-          <button
-            type="button"
-            className="sound-toggle"
-            aria-pressed={settings.reduceMotion}
-            disabled={disabled}
-            onClick={() => onReduceMotion(!settings.reduceMotion)}
-          >
-            Reduce motion {settings.reduceMotion ? "on" : "off"}
-          </button>
-          <p className="haunt-controls__hint">
+      <div className="mt-5 grid gap-4">
+        <div className="grid gap-1.5">
+          <div className="flex items-center justify-between gap-3">
+            <Label htmlFor="reduce-motion-switch" className="min-h-11 flex-1 cursor-pointer text-sm">
+              Reduce motion
+            </Label>
+            <Switch
+              id="reduce-motion-switch"
+              checked={settings.reduceMotion}
+              disabled={disabled}
+              onCheckedChange={onReduceMotion}
+            />
+          </div>
+          <p className="m-0 text-sm text-bone-48">
             {osReduced
               ? "Your system already asks for reduced motion, so it stays reduced."
               : "No floating or travel. Short fades remain."}
           </p>
         </div>
-        <div className="haunt-controls__group">
-          <button
-            type="button"
-            className="sound-toggle"
-            aria-pressed={soundEnabled}
-            disabled={disabled}
-            onClick={() => onSound(!soundEnabled)}
-          >
-            Sound {soundEnabled ? "on" : "off"}
-          </button>
-          <p className="haunt-controls__hint">
+        <div className="grid gap-1.5">
+          <div className="flex items-center justify-between gap-3">
+            <Label htmlFor="sound-switch" className="min-h-11 flex-1 cursor-pointer text-sm">
+              Sound
+            </Label>
+            <Switch
+              id="sound-switch"
+              checked={soundEnabled}
+              disabled={disabled}
+              onCheckedChange={onSound}
+            />
+          </div>
+          <p className="m-0 text-sm text-bone-48">
             A short chime when you exorcise a task. Off by default.
           </p>
         </div>

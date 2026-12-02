@@ -1,7 +1,10 @@
 "use client";
 
+import { HardDriveDownload } from "lucide-react";
 import { useRef, useState } from "react";
 
+import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
 import {
   buildExport,
   dedupeTasks,
@@ -97,25 +100,27 @@ export function DataTransfer({ tasks, disabled, onApply }: DataTransferProps) {
   };
 
   return (
-    <section className="data-panel" aria-labelledby="data-title">
-      <div className="section-heading">
-        <div>
-          <p className="eyebrow">Backup</p>
-          <h2 id="data-title">Data</h2>
-        </div>
-        <span>Stays on this device</span>
+    <section aria-labelledby="data-title" className="min-w-0">
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <h3 id="data-title" className="flex items-center gap-2 text-xl">
+          <HardDriveDownload aria-hidden="true" className="size-5 text-mint" />
+          Data
+        </h3>
+        <Badge variant="outline" className="text-bone-72">
+          Stays on this device
+        </Badge>
       </div>
 
-      <div className="data-panel__actions">
-        <button
-          className="text-button"
+      <div className="mt-4 flex flex-wrap gap-2">
+        <Button
+          variant="outline"
           type="button"
           disabled={disabled || tasks.length === 0}
           aria-describedby="export-hint"
           onClick={handleExport}
         >
           Export JSON
-        </button>
+        </Button>
         <input
           ref={inputRef}
           id="import-file"
@@ -129,84 +134,90 @@ export function DataTransfer({ tasks, disabled, onApply }: DataTransferProps) {
             event.target.value = "";
           }}
         />
-        <button
-          className="text-button"
+        <Button
+          variant="outline"
           type="button"
           disabled={disabled}
           onClick={() => inputRef.current?.click()}
         >
           Import JSON
-        </button>
+        </Button>
       </div>
-      <p className="data-panel__hint" id="export-hint">
+      <p className="mt-3 text-sm text-bone-72" id="export-hint">
         {tasks.length === 0
           ? "Nothing to export yet. Add a task first."
           : "Export downloads every task as a file. Import accepts that file or a plain list of tasks (2 MB max)."}
       </p>
 
       {error && (
-        <div className="data-panel__error" role="alert">
+        <div
+          className="mt-3 rounded-md border border-danger bg-danger-18 px-3 py-2.5 text-sm text-foreground [overflow-wrap:anywhere]"
+          role="alert"
+        >
           {error}
         </div>
       )}
 
       {pending && (
-        <div className="data-panel__choice" role="group" aria-label="Apply imported tasks">
+        <div
+          className="mt-3 rounded-md border border-violet/30 bg-violet-18 px-3 py-3 text-sm text-foreground"
+          role="group"
+          aria-label="Apply imported tasks"
+        >
           {pending.confirmReplace ? (
             <>
-              <p>
+              <p className="m-0">
                 Replace all {plural(tasks.length)} on this device with{" "}
                 {plural(dedupeTasks(pending.tasks).tasks.length)} from the file?
                 Tasks not in the file are deleted.
               </p>
-              <div className="data-panel__actions">
-                <button
-                  className="text-button text-button--danger"
+              <div className="mt-3 flex flex-wrap gap-2">
+                <Button
+                  variant="destructive"
                   type="button"
                   autoFocus
                   onClick={() => applyReplace(pending.tasks)}
                 >
                   Yes, replace everything
-                </button>
-                <button
-                  className="text-button"
+                </Button>
+                <Button
+                  variant="outline"
                   type="button"
                   onClick={() => setPending({ ...pending, confirmReplace: false })}
                 >
                   Back
-                </button>
+                </Button>
               </div>
             </>
           ) : (
             <>
-              <p>
+              <p className="m-0">
                 The file has {plural(pending.tasks.length)}. Merge adds new tasks
                 and, when an id matches, the file&rsquo;s version wins. Nothing
                 else is removed.
               </p>
-              <div className="data-panel__actions">
-                <button
-                  className="text-button"
+              <div className="mt-3 flex flex-wrap gap-2">
+                <Button
                   type="button"
                   autoFocus
                   onClick={() => applyMerge(pending.tasks)}
                 >
                   Merge
-                </button>
-                <button
-                  className="text-button"
+                </Button>
+                <Button
+                  variant="outline"
                   type="button"
                   onClick={() => setPending({ ...pending, confirmReplace: true })}
                 >
                   Replace all
-                </button>
-                <button
-                  className="text-button"
+                </Button>
+                <Button
+                  variant="ghost"
                   type="button"
                   onClick={() => setPending(null)}
                 >
                   Cancel
-                </button>
+                </Button>
               </div>
             </>
           )}
@@ -217,7 +228,7 @@ export function DataTransfer({ tasks, disabled, onApply }: DataTransferProps) {
         {status}
       </p>
       {status && (
-        <p className="data-panel__status" aria-hidden="true">
+        <p className="mt-3 text-sm text-mint" aria-hidden="true">
           {status}
         </p>
       )}

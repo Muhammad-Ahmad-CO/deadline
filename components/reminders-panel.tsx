@@ -1,5 +1,9 @@
 "use client";
 
+import { Bell } from "lucide-react";
+
+import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
 import type { ReminderStatus } from "@/hooks/use-reminders";
 
 interface RemindersPanelProps {
@@ -31,27 +35,28 @@ const STATE_COPY: Record<ReminderStatus, string> = {
 
 export function RemindersPanel({ status, onEnable }: RemindersPanelProps) {
   return (
-    <section className="data-panel" aria-labelledby="reminders-title">
-      <div className="section-heading">
-        <div>
-          <p className="eyebrow">Alerts</p>
-          <h2 id="reminders-title">Reminders</h2>
-        </div>
-        <span>{STATE_LABEL[status]}</span>
+    <section aria-labelledby="reminders-title" className="min-w-0">
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <h3 id="reminders-title" className="flex items-center gap-2 text-xl">
+          <Bell aria-hidden="true" className="size-5 text-mint" />
+          Reminders
+        </h3>
+        <Badge variant="outline" className={status === "enabled" ? "border-mint/50 text-mint" : "text-bone-72"}>
+          {STATE_LABEL[status]}
+        </Badge>
       </div>
 
-      {status === "off" && (
-        <div className="data-panel__actions">
-          <button className="text-button" type="button" onClick={onEnable}>
-            Turn on reminders
-          </button>
-        </div>
-      )}
-
-      <p className="data-panel__hint" aria-live="polite">
+      <p className="mt-4 text-sm text-bone-72" aria-live="polite">
         {STATE_COPY[status]}
       </p>
-      <p className="data-panel__hint">
+
+      {status === "off" && (
+        <Button className="mt-1" variant="outline" type="button" onClick={onEnable}>
+          Turn on reminders
+        </Button>
+      )}
+
+      <p className="mt-4 text-sm text-bone-48">
         Reminders only appear while DeadLine is open in a browser tab. Nothing
         is sent to a server.
       </p>

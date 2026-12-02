@@ -1,15 +1,13 @@
 "use client";
 
-import { useEffect, useMemo, useRef, useState } from "react";
+import { lazy, Suspense, useEffect, useMemo, useRef, useState } from "react";
 
 import { Dashboard } from "@/components/dashboard";
-import { DataTransfer } from "@/components/data-transfer";
 import { Ghost } from "@/components/ghost";
 import { Graveyard } from "@/components/graveyard";
-import { HauntControls } from "@/components/haunt-controls";
 import { HauntedOverlay } from "@/components/haunted-overlay";
 import { Hero } from "@/components/hero";
-import { RemindersPanel } from "@/components/reminders-panel";
+import { Reveal } from "@/components/reveal";
 import { TaskCard } from "@/components/task-card";
 import { TaskControls } from "@/components/task-controls";
 import { TaskList } from "@/components/task-list";
@@ -33,6 +31,37 @@ import { createTaskId } from "@/lib/ids";
 import { applyTaskEdit } from "@/lib/task-edit";
 import { playExorcismSound } from "@/lib/sound";
 import type { Task, TaskDraft } from "@/types/task";
+
+// Below the fold and client-only: its own chunk keeps first-load JS lean.
+const SettingsPanel = lazy(() =>
+  import("@/components/settings-panel").then((module) => ({
+    default: module.SettingsPanel,
+  })),
+);
+
+function SettingsPlaceholder() {
+  // Reserves the panel's height so nothing jumps when its chunk arrives.
+  return (
+    <div className="mt-8 min-h-[44rem] lg:min-h-[19rem]" aria-hidden="true" />
+  );
+}
+
+const NAV_LINKS = [
+  { href: "#dashboard", label: "Dashboard" },
+  { href: "#tasks", label: "Tasks" },
+  { href: "#graveyard", label: "Graveyard" },
+  { href: "#settings", label: "Settings" },
+];
+
+/** Scrolls the add form into view (smooth unless motion is reduced) and focuses the title. */
+const goToForm = () => {
+  const title = document.getElementById("task-title");
+  if (!title) {
+    return;
+  }
+  title.scrollIntoView({ block: "center" });
+  title.focus({ preventScroll: true });
+};
 
 export function DeadlineApp() {
   const {
@@ -231,28 +260,55 @@ export function DeadlineApp() {
       <HauntedOverlay task={overdueTask} />
 
       <header className="site-header">
-        <a className="brand" href="#top" aria-label="DeadLine home">
-          <span className="brand-mark" aria-hidden="true">
+        <a
+          className="inline-flex min-w-0 items-center gap-2.5 rounded-md text-foreground no-underline"
+          href="#top"
+          aria-label="DeadLine home"
+        >
+          <span
+            className="grid h-10 w-9 flex-none place-items-center [&_.ghost]:w-full"
+            aria-hidden="true"
+          >
             <Ghost stage="whispering" />
           </span>
-          <span>
-            <strong>DeadLine</strong>
-            <small>Meet the ghost before the deadline.</small>
+          <span className="grid min-w-0">
+            <strong className="font-heading text-2xl leading-none">
+              DeadLine
+            </strong>
+            <small className="mt-1 hidden text-xs text-bone-48 min-[480px]:block">
+              Meet the ghost before the deadline.
+            </small>
           </span>
         </a>
+        <nav
+          aria-label="Sections"
+          className="flex w-full flex-wrap justify-between sm:w-auto sm:justify-end sm:gap-1"
+        >
+          {NAV_LINKS.map((link) => (
+            <a
+              key={link.href}
+              href={link.href}
+              className="inline-flex min-h-11 items-center rounded-md px-2 text-sm font-medium text-bone-72 no-underline outline-none transition-[color,background-color,transform] hover:bg-accent hover:text-foreground focus-visible:ring-[3px] focus-visible:ring-ring/60 active:scale-[.97] sm:px-3"
+            >
+              {link.label}
+            </a>
+          ))}
+        </nav>
       </header>
 
       <main id="main-content">
         <Hero state={heroState} />
 
-        <Dashboard
-          tasks={tasks}
-          now={now}
-          isReady={isReady}
-          hasSamples={sampleIds.size > 0}
-          onAdd={() => document.getElementById("task-title")?.focus()}
-          onRestoreSamples={handleRestoreSamples}
-        />
+        <Reveal id="dashboard" className="scroll-mt-4">
+          <Dashboard
+            tasks={tasks}
+            now={now}
+            isReady={isReady}
+            hasSamples={sampleIds.size > 0}
+            onAdd={goToForm}
+            onRestoreSamples={handleRestoreSamples}
+          />
+        </Reveal>
 
         {storageError && (
           <div className="storage-error" role="alert">
@@ -260,173 +316,184 @@ export function DeadlineApp() {
           </div>
         )}
 
-        <div className="workspace-grid">
-          <aside className="form-panel" aria-label="Add a task">
-            <TaskForm onAdd={handleAdd} disabled={!isReady} />
-          </aside>
+        <Reveal id="tasks" className="scroll-mt-4">
+          <div className="workspace-grid">
+            <aside className="form-panel" aria-label="Add a task">
+              <TaskForm onAdd={handleAdd} disabled={!isReady} />
+            </aside>
 
-          <section className="task-section" aria-labelledby="bound-tasks-title">
-            <div className="section-heading">
-              <div>
-                <p className="eyebrow">The ledger</p>
-                <h2 id="bound-tasks-title" tabIndex={-1}>
-                  Bound tasks
-                </h2>
+            <section
+              className="task-section"
+              aria-labelledby="bound-tasks-title"
+            >
+              <div className="section-heading">
+                <div>
+                  <p className="eyebrow">The ledger</p>
+                  <h2 id="bound-tasks-title" tabIndex={-1}>
+                    Bound tasks
+                  </h2>
+                </div>
+                <span>
+                  {ready && visibleTasks.length !== tasks.length
+                    ? `${visibleTasks.length} of ${tasks.length}`
+                    : `${tasks.length} total`}
+                </span>
               </div>
-              <span>
-                {ready && visibleTasks.length !== tasks.length
-                  ? `${visibleTasks.length} of ${tasks.length}`
-                  : `${tasks.length} total`}
-              </span>
-            </div>
 
-            {ready && sampleIds.size > 0 && (
-              <p className="sample-notice">
-                Sample tasks are loaded.{" "}
-                <button
-                  className="text-button"
-                  type="button"
-                  onClick={handleClearSamples}
-                >
-                  Clear all samples
-                </button>
-              </p>
-            )}
-
-            {ready && tasks.length > 0 && (
-              <TaskControls
-                query={query}
-                onQuery={setQuery}
-                filter={filter}
-                onFilter={setFilter}
-                counts={filterCounts}
-                weekDays={weekDays}
-                selectedDay={selectedDay}
-                selectedDayLabel={selectedDayLabel}
-                onToggleDay={toggleDay}
-                onClearDay={() => setSelectedDay(null)}
-                earlierCount={earlierCount}
-                onEarlier={showEarlier}
-                visibleCount={visibleTasks.length}
-                totalCount={tasks.length}
-              />
-            )}
-
-            {!isReady || now === null ? (
-              <div className="empty-state" aria-busy="true">
-                <Ghost stage="dormant" />
-                <h3>Waking the deadline clock</h3>
-                <p>Your saved tasks are being restored on this device.</p>
-              </div>
-            ) : tasks.length === 0 ? (
-              <div className="empty-state">
-                <Ghost stage="dormant" />
-                <h3>No ghosts yet</h3>
-                <p>Add a deadline and it will start to stir.</p>
-                <button
-                  className="text-button"
-                  type="button"
-                  onClick={() => document.getElementById("task-title")?.focus()}
-                >
-                  Add a deadline
-                </button>
-                <button
-                  className="text-button"
-                  type="button"
-                  onClick={handleRestoreSamples}
-                >
-                  Restore sample tasks
-                </button>
-              </div>
-            ) : visibleTasks.length === 0 ? (
-              <div className="empty-state">
-                <Ghost stage="dormant" />
-                <h3>No tasks match</h3>
-                <p>
-                  {filter === "all" && !selectedDay
-                    ? `No task titles match "${query.trim()}".`
-                    : `Nothing fits ${
-                        filter === "all"
-                          ? "the current filters"
-                          : FILTER_LABELS[filter].toLowerCase()
-                      }${selectedDayLabel ? ` on ${selectedDayLabel}` : ""}${
-                        query.trim() ? ` with "${query.trim()}"` : ""
-                      }.`}{" "}
-                  Clear the filters to see every task.
+              {ready && sampleIds.size > 0 && (
+                <p className="sample-notice">
+                  Sample tasks are loaded.{" "}
+                  <button
+                    className="text-button"
+                    type="button"
+                    onClick={handleClearSamples}
+                  >
+                    Clear all samples
+                  </button>
                 </p>
-                <button
-                  className="text-button"
-                  type="button"
-                  onClick={resetFilters}
-                >
-                  Reset filters
-                </button>
-              </div>
-            ) : (
-              // Decision: completed cards stay in this list (sorted after active
-              // ones, reachable via the Exorcised filter). The Graveyard below is
-              // a separate, read-only record and is not affected by filters.
-              <TaskList tasks={visibleTasks}>
-                {(task) => (
-                  <TaskCard
-                    task={task}
-                    now={currentTime}
-                    isExorcising={exorcisingIds.has(task.id)}
-                    isEditing={editingId === task.id}
-                    isSample={sampleIds.has(task.id)}
-                    onRemoveSample={handleRemoveSample}
-                    onExorcise={handleExorcise}
-                    onEdit={setEditingId}
-                    onCancelEdit={() => setEditingId(null)}
-                    onSave={handleSave}
-                    onDelete={handleDelete}
-                  />
-                )}
-              </TaskList>
-            )}
-          </section>
-        </div>
+              )}
 
-        {ready && (
-          <Graveyard
-            entries={getGraveyardEntries(tasks)}
-            sampleIds={sampleIds}
-            onRemoveSample={handleRemoveSample}
-          />
-        )}
+              {ready && tasks.length > 0 && (
+                <TaskControls
+                  query={query}
+                  onQuery={setQuery}
+                  filter={filter}
+                  onFilter={setFilter}
+                  counts={filterCounts}
+                  weekDays={weekDays}
+                  selectedDay={selectedDay}
+                  selectedDayLabel={selectedDayLabel}
+                  onToggleDay={toggleDay}
+                  onClearDay={() => setSelectedDay(null)}
+                  earlierCount={earlierCount}
+                  onEarlier={showEarlier}
+                  visibleCount={visibleTasks.length}
+                  totalCount={tasks.length}
+                />
+              )}
 
-        <section className="settings" aria-labelledby="settings-title">
-          <div className="settings__heading">
-            <p className="eyebrow">Settings</p>
-            <h2 id="settings-title">Atmosphere, alerts and backup</h2>
+              {!isReady || now === null ? (
+                <div className="empty-state" aria-busy="true">
+                  <Ghost stage="dormant" />
+                  <h3>Waking the deadline clock</h3>
+                  <p>Your saved tasks are being restored on this device.</p>
+                </div>
+              ) : tasks.length === 0 ? (
+                <div className="empty-state">
+                  <Ghost stage="dormant" />
+                  <h3>No ghosts yet</h3>
+                  <p>Add a deadline and it will start to stir.</p>
+                  <button
+                    className="text-button"
+                    type="button"
+                    onClick={goToForm}
+                  >
+                    Add a deadline
+                  </button>
+                  <button
+                    className="text-button"
+                    type="button"
+                    onClick={handleRestoreSamples}
+                  >
+                    Restore sample tasks
+                  </button>
+                </div>
+              ) : visibleTasks.length === 0 ? (
+                <div className="empty-state">
+                  <Ghost stage="dormant" />
+                  <h3>No tasks match</h3>
+                  <p>
+                    {filter === "all" && !selectedDay
+                      ? `No task titles match "${query.trim()}".`
+                      : `Nothing fits ${
+                          filter === "all"
+                            ? "the current filters"
+                            : FILTER_LABELS[filter].toLowerCase()
+                        }${selectedDayLabel ? ` on ${selectedDayLabel}` : ""}${
+                          query.trim() ? ` with "${query.trim()}"` : ""
+                        }.`}{" "}
+                    Clear the filters to see every task.
+                  </p>
+                  <button
+                    className="text-button"
+                    type="button"
+                    onClick={resetFilters}
+                  >
+                    Reset filters
+                  </button>
+                </div>
+              ) : (
+                // Decision: completed cards stay in this list (sorted after active
+                // ones, reachable via the Exorcised filter). The Graveyard below is
+                // a separate, read-only record and is not affected by filters.
+                <TaskList tasks={visibleTasks}>
+                  {(task) => (
+                    <TaskCard
+                      task={task}
+                      now={currentTime}
+                      isExorcising={exorcisingIds.has(task.id)}
+                      isEditing={editingId === task.id}
+                      isSample={sampleIds.has(task.id)}
+                      onRemoveSample={handleRemoveSample}
+                      onExorcise={handleExorcise}
+                      onEdit={setEditingId}
+                      onCancelEdit={() => setEditingId(null)}
+                      onSave={handleSave}
+                      onDelete={handleDelete}
+                    />
+                  )}
+                </TaskList>
+              )}
+            </section>
           </div>
-          <div className="settings__grid">
-            <HauntControls
-              settings={haunt.settings}
-              osReduced={haunt.osReduced}
-              soundEnabled={soundEnabled}
-              disabled={!haunt.isReady || !soundReady}
-              onIntensity={(intensity) =>
-                haunt.setSettings((current) => ({ ...current, intensity }))
-              }
-              onReduceMotion={(reduceMotion) =>
-                haunt.setSettings((current) => ({ ...current, reduceMotion }))
-              }
-              onSound={setSoundEnabled}
-            />
+        </Reveal>
 
-            <RemindersPanel status={reminders.status} onEnable={reminders.enable} />
-
-            <DataTransfer
-              tasks={tasks}
-              disabled={!ready}
-              onApply={(next) => {
-                setTasks(next);
-                setSelectedDay(null);
-              }}
+        <Reveal id="graveyard" className="scroll-mt-4">
+          {ready && (
+            <Graveyard
+              entries={getGraveyardEntries(tasks)}
+              sampleIds={sampleIds}
+              onRemoveSample={handleRemoveSample}
             />
-          </div>
-        </section>
+          )}
+        </Reveal>
+
+        <Reveal id="settings" className="scroll-mt-4">
+          {ready ? (
+            <Suspense fallback={<SettingsPlaceholder />}>
+              <SettingsPanel
+                haunt={{
+                  settings: haunt.settings,
+                  osReduced: haunt.osReduced,
+                  soundEnabled,
+                  disabled: !haunt.isReady || !soundReady,
+                  onIntensity: (intensity) =>
+                    haunt.setSettings((current) => ({ ...current, intensity })),
+                  onReduceMotion: (reduceMotion) =>
+                    haunt.setSettings((current) => ({
+                      ...current,
+                      reduceMotion,
+                    })),
+                  onSound: setSoundEnabled,
+                }}
+                reminders={{
+                  status: reminders.status,
+                  onEnable: reminders.enable,
+                }}
+                data={{
+                  tasks,
+                  disabled: !ready,
+                  onApply: (next) => {
+                    setTasks(next);
+                    setSelectedDay(null);
+                  },
+                }}
+              />
+            </Suspense>
+          ) : (
+            <SettingsPlaceholder />
+          )}
+        </Reveal>
       </main>
 
       <p className="sr-only" aria-live="polite" aria-atomic="true">

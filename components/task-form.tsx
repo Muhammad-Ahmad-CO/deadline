@@ -2,12 +2,15 @@
 
 import { useState, type FormEvent } from "react";
 
+import { Plus } from "lucide-react";
+
 import { TaskFields } from "@/components/task-fields";
 import {
   validateTaskForm,
   type TaskFormErrors,
   type TaskFormValues,
 } from "@/lib/task-edit";
+import { Button } from "@/components/ui/button";
 import type { TaskDraft } from "@/types/task";
 
 interface TaskFormProps {
@@ -63,11 +66,13 @@ export function TaskForm({ onAdd, disabled = false }: TaskFormProps) {
   };
 
   return (
-    <form className="task-form" onSubmit={handleSubmit} noValidate>
-      <div className="panel-heading">
+    <form className="grid gap-4 p-4 sm:p-5" onSubmit={handleSubmit} noValidate>
+      <div>
         <p className="eyebrow">New deadline</p>
-        <h2>Bind a task</h2>
-        <p>Give the ghost a deadline. Its form will change as time runs out.</p>
+        <h2 className="mb-2 text-[clamp(1.7rem,5vw,2.25rem)]">Bind a task</h2>
+        <p className="m-0 text-sm text-bone-48">
+          Give the ghost a deadline. Its form will change as time runs out.
+        </p>
       </div>
 
       <TaskFields
@@ -79,14 +84,12 @@ export function TaskForm({ onAdd, disabled = false }: TaskFormProps) {
         disabled={disabled}
       />
 
-      <button className="primary-button" type="submit" disabled={disabled}>
-        <svg aria-hidden="true" viewBox="0 0 24 24">
-          <path d="M12 4v16M4 12h16" />
-        </svg>
+      <Button className="w-full" type="submit" disabled={disabled}>
+        <Plus aria-hidden="true" />
         {pastDeadlinePending
           ? "Add overdue task anyway"
           : "Bind task to deadline"}
-      </button>
+      </Button>
     </form>
   );
 }
