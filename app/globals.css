@@ -1463,3 +1463,184 @@ main {
     align-items: end;
   }
 }
+
+/* Graveyard: calm record of exorcised tasks */
+.graveyard {
+  min-width: 0;
+  margin-top: 1rem;
+  padding: 1.1rem;
+  border: 1px solid rgb(183 156 255 / 16%);
+  border-radius: 0.75rem;
+  background:
+    linear-gradient(180deg, rgb(183 156 255 / 6%), transparent 9rem),
+    rgb(21 21 29 / 76%);
+  box-shadow: 0 1.5rem 4rem rgb(11 11 16 / 50%);
+}
+
+.graveyard .section-heading {
+  border-bottom-color: rgb(183 156 255 / 16%);
+}
+
+.graveyard__list {
+  display: grid;
+  gap: 0.6rem;
+  margin: 0;
+  padding: 1rem 0 0;
+  list-style: none;
+}
+
+.grave {
+  display: grid;
+  min-width: 0;
+  grid-template-columns: 2.25rem minmax(0, 1fr);
+  align-items: center;
+  gap: 0.4rem 0.85rem;
+  padding: 0.8rem 0.9rem;
+  border: 1px solid rgb(242 239 230 / 8%);
+  border-radius: 0.6rem;
+  background: rgb(11 11 16 / 46%);
+  box-shadow: 0 0.6rem 1.4rem rgb(0 0 0 / 30%);
+}
+
+.grave .grave-marker {
+  width: 2.25rem;
+  height: auto;
+}
+
+.grave__body {
+  min-width: 0;
+}
+
+.grave__body h3 {
+  margin: 0;
+  overflow-wrap: anywhere;
+  color: var(--bone);
+  font-size: 1.02rem;
+  line-height: 1.3;
+}
+
+.grave__meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.15rem 0.7rem;
+  margin: 0.2rem 0 0;
+  color: var(--bone-48);
+  font-size: 0.78rem;
+}
+
+.grave__meta span {
+  color: var(--violet);
+}
+
+.grave__result {
+  display: flex;
+  grid-column: 1 / -1;
+  align-items: center;
+  gap: 0.7rem;
+  padding-left: 3.1rem;
+}
+
+.grave__result strong {
+  color: var(--bone-72);
+  font-size: 0.82rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.grave__badge {
+  padding: 0.18rem 0.55rem;
+  border: 1px solid;
+  border-radius: 999px;
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.grave__badge--on-time {
+  border-color: rgb(124 255 178 / 40%);
+  background: var(--mint-18);
+  color: var(--mint);
+}
+
+.grave__badge--late {
+  border-color: rgb(183 156 255 / 40%);
+  background: var(--violet-18);
+  color: var(--violet);
+}
+
+.graveyard__empty {
+  display: grid;
+  justify-items: center;
+  padding: 2.5rem 1rem;
+  text-align: center;
+}
+
+.graveyard__empty .grave-marker {
+  width: 4rem;
+  height: auto;
+  margin-bottom: 0.75rem;
+}
+
+.graveyard__empty h3 {
+  margin: 0 0 0.45rem;
+  font-size: 1.35rem;
+}
+
+.graveyard__empty p {
+  max-width: 28rem;
+  margin: 0;
+  color: var(--bone-48);
+  font-size: 0.85rem;
+}
+
+.grave-marker__shadow {
+  fill: rgb(0 0 0 / 55%);
+}
+
+.grave-marker__stone {
+  fill: rgb(183 156 255 / 14%);
+  stroke: var(--violet);
+  stroke-linejoin: round;
+  stroke-width: 1.6;
+}
+
+.grave-marker__cross {
+  fill: none;
+  stroke: var(--mint);
+  stroke-linecap: round;
+  stroke-width: 2;
+}
+
+.grave-marker__grass {
+  fill: none;
+  stroke: var(--mint);
+  stroke-linecap: round;
+  stroke-width: 1.5;
+  opacity: 0.6;
+}
+
+@media (min-width: 560px) {
+  .grave {
+    grid-template-columns: 2.25rem minmax(0, 1fr) auto;
+  }
+
+  .grave__result {
+    flex-direction: column;
+    grid-column: auto;
+    align-items: flex-end;
+    gap: 0.3rem;
+    padding-left: 0;
+  }
+}
+
+@media (min-width: 860px) {
+  .graveyard {
+    margin-top: 1.25rem;
+  }
+}
+
+@media (min-width: 1180px) {
+  .graveyard__list {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}

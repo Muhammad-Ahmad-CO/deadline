@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 
 import { Ghost } from "@/components/ghost";
+import { Graveyard } from "@/components/graveyard";
 import { HauntedOverlay } from "@/components/haunted-overlay";
 import { TaskCard } from "@/components/task-card";
 import { TaskForm } from "@/components/task-form";
@@ -22,6 +23,7 @@ import {
   getVisibleTasks,
   type TaskFilter,
 } from "@/lib/filters";
+import { getGraveyardEntries } from "@/lib/graveyard";
 import { getDashboardStats } from "@/lib/stats";
 import { createTaskId } from "@/lib/ids";
 import { playExorcismSound } from "@/lib/sound";
@@ -351,6 +353,9 @@ export function DeadlineApp() {
                 </button>
               </div>
             ) : (
+              // Decision: completed cards stay in this list (sorted after active
+              // ones, reachable via the Exorcised filter). The Graveyard below is
+              // a separate, read-only record and is not affected by filters.
               <div className="task-list">
                 {visibleTasks.map((task) => (
                   <TaskCard
@@ -365,6 +370,8 @@ export function DeadlineApp() {
             )}
           </section>
         </div>
+
+        {ready && <Graveyard entries={getGraveyardEntries(tasks)} />}
       </main>
 
       <p className="sr-only" aria-live="polite" aria-atomic="true">
