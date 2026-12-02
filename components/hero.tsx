@@ -13,8 +13,9 @@ export function Hero({ state }: { state: HeroState }) {
       className="grid items-center gap-5 py-5 md:grid-cols-[minmax(0,1fr)_auto] md:gap-10 md:py-10"
     >
       <div className="flex flex-col items-center md:order-2">
-        <div className="pointer-events-none flex w-[clamp(9.5rem,46vw,12.5rem)] justify-center md:w-[17rem] lg:w-[19rem]">
-          <Ghost stage={state.stage} variant="hero" className="w-full" />
+        <div className="hero-ghost-wrap pointer-events-none relative -m-8 box-content md:m-0 flex w-[min(46vw,12.5rem,33vh)] justify-center overflow-clip p-8 md:w-[17rem] lg:w-[19rem]">
+          <span className="hero-glow" aria-hidden="true" />
+          <Ghost stage={state.stage} variant="hero" className="relative w-full" />
         </div>
         <p
           className="mt-2 max-w-[18rem] break-words text-center text-sm text-muted-foreground"

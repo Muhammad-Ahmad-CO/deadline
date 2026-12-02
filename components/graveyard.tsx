@@ -109,7 +109,7 @@ export function Graveyard({ entries, sampleIds, onRemoveSample }: GraveyardProps
                       </time>
                     </p>
                   </div>
-                  <div className="col-span-full flex items-center gap-2.5 pl-[3.1rem] min-[560px]:col-auto min-[560px]:flex-col min-[560px]:items-end min-[560px]:gap-1.5 min-[560px]:pl-0">
+                  <div className="col-span-full flex min-w-0 flex-wrap items-center gap-x-2.5 gap-y-1.5 pl-[3.1rem] min-[560px]:col-auto min-[560px]:flex-col min-[560px]:items-end min-[560px]:gap-1.5 min-[560px]:pl-0">
                     <Badge
                       variant="outline"
                       className={cn(

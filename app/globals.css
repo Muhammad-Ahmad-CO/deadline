@@ -170,6 +170,76 @@ body {
     radial-gradient(ellipse 30% 22% at 78% 55%, var(--atmo-fog), transparent 70%);
 }
 
+.atmo-motes {
+  position: absolute;
+  inset: 0;
+}
+
+.atmo-mote {
+  position: absolute;
+  bottom: -10px;
+  border-radius: 9999px;
+  background: #b9ffd6;
+  box-shadow: 0 0 6px 1px rgb(124 255 178 / 55%);
+  opacity: 0;
+  will-change: transform, opacity;
+  animation: atmo-rise linear infinite;
+}
+
+.atmo-mote:nth-child(3n) {
+  background: #cbb9ff;
+  box-shadow: 0 0 6px 1px rgb(183 156 255 / 55%);
+}
+
+@keyframes atmo-rise {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, 0, 0);
+  }
+  15% {
+    opacity: 0.6;
+  }
+  85% {
+    opacity: 0.45;
+  }
+  100% {
+    opacity: 0;
+    transform: translate3d(18px, -110vh, 0);
+  }
+}
+
+html[data-haunt="calm"] .atmo-motes {
+  opacity: 0.45;
+}
+
+html[data-haunt="off"] .atmo-motes,
+html[data-motion="reduced"] .atmo-motes {
+  display: none;
+}
+
+@media (max-width: 639px) {
+  .atmo-mote:nth-child(2n) {
+    display: none;
+  }
+}
+
+/* Local mint glow behind the hero ghost; page-wide glow stays low for text contrast. */
+.hero-glow {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(
+    closest-side,
+    rgb(124 255 178 / 40%) 0%,
+    rgb(124 255 178 / 12%) 55%,
+    rgb(124 255 178 / 0%) 100%
+  );
+  pointer-events: none;
+}
+
+html[data-haunt="off"] .hero-glow {
+  opacity: 0.6;
+}
+
 .atmo-grain {
   position: absolute;
   inset: 0;
@@ -461,6 +531,10 @@ main {
   font-weight: 750;
   letter-spacing: 0.08em;
   text-transform: uppercase;
+}
+
+.task-card .countdown strong {
+  color: var(--edge);
 }
 
 .countdown strong {
@@ -1033,9 +1107,9 @@ html[data-haunt="off"] .is-exorcising .task-card__apparition .ghost {
   position: relative;
   min-width: 0;
   overflow: hidden;
-  border: 1px solid var(--line);
+  border: 1px solid color-mix(in srgb, var(--edge, var(--line)) 45%, var(--line));
   border-radius: 0.75rem;
-  background: var(--surface);
+  background: color-mix(in srgb, var(--edge, var(--surface)) 9%, var(--surface));
   box-shadow: 0 0.9rem 2.3rem rgb(10 16 14 / 38%);
 }
 
@@ -1043,14 +1117,14 @@ html[data-haunt="off"] .is-exorcising .task-card__apparition .ghost {
 .task-card__edge {
   position: absolute;
   inset: 0 0 auto 0;
-  height: 4px;
+  height: 6px;
   background: var(--edge);
-  box-shadow: 0 0 0.9rem 0 var(--edge);
+  box-shadow: 0 0 1.1rem 0 var(--edge);
   pointer-events: none;
 }
 
 .task-card--exorcised {
-  background: rgb(16 26 22 / 72%);
+  background: color-mix(in srgb, var(--edge) 6%, rgb(16 26 22 / 80%));
 }
 
 .task-card__content {
@@ -1191,7 +1265,7 @@ html[data-haunt="off"] .is-exorcising .task-card__apparition .ghost {
 @media (min-width: 560px) {
   .task-card__edge {
     inset: 0 auto 0 0;
-    width: 4px;
+    width: 6px;
     height: auto;
   }
 
@@ -1208,4 +1282,10 @@ html[data-haunt="off"] .is-exorcising .task-card__apparition .ghost {
 html[data-motion="reduced"] .task-card--shake,
 html[data-haunt="off"] .task-card--shake {
   animation: none;
+}
+
+/* Stage badge: accent text on a low-alpha accent fill. */
+.task-card__stage {
+  background: color-mix(in srgb, var(--edge) 16%, transparent);
+  font-weight: 800;
 }

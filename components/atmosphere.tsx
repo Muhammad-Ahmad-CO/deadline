@@ -35,6 +35,14 @@ function FogLayer({
   );
 }
 
+/** Deterministic particle layout: left %, size px, duration s, delay s. */
+const PARTICLES = Array.from({ length: 18 }, (_, i) => ({
+  left: (i * 37 + 11) % 97,
+  size: 2 + ((i * 5) % 4),
+  duration: 22 + ((i * 7) % 15),
+  delay: -((i * 11) % 30),
+}));
+
 /** Fixed, non-interactive background: base, ghost glow, fog, grain, vignette. */
 export function Atmosphere() {
   const { ambient, reduced, calm } = useAmbientMotion();
@@ -52,6 +60,21 @@ export function Atmosphere() {
         drift={drift}
         reverse
       />
+      <div className="atmo-motes">
+        {PARTICLES.map((p, i) => (
+          <span
+            key={i}
+            className="atmo-mote"
+            style={{
+              left: `${p.left}%`,
+              width: p.size,
+              height: p.size,
+              animationDuration: `${p.duration * speed}s`,
+              animationDelay: `${p.delay}s`,
+            }}
+          />
+        ))}
+      </div>
       <div className="atmo-grain" />
       <div className="atmo-vignette" />
     </div>

@@ -48,11 +48,11 @@ export function Dashboard({
     ];
     return (
       <section aria-label="Dashboard" aria-busy="true" className="mb-4">
-        <div className="grid min-h-[22rem] grid-cols-2 gap-3 lg:min-h-[17rem] lg:grid-cols-4">
+        <div className="grid min-h-[22rem] grid-cols-1 gap-3 sm:grid-cols-2 lg:min-h-[17rem] lg:grid-cols-4">
           {waiting.map((label, index) => (
             <div
               key={label}
-              className={`${PANEL} flex flex-col gap-2 ${index === 0 ? "col-span-2" : ""}`}
+              className={`${PANEL} flex flex-col gap-2 ${index === 0 ? "sm:col-span-2" : ""}`}
             >
               <p className={LABEL}>{label}</p>
               <p className="font-heading text-2xl text-foreground">Waking the dead...</p>
@@ -98,9 +98,9 @@ export function Dashboard({
 
   return (
     <section aria-label="Dashboard" className="mb-4">
-      <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+      <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
         {view.isEmpty ? (
-          <div className={`${PANEL} col-span-2 flex items-center gap-4`}>
+          <div className={`${PANEL} sm:col-span-2 flex items-center gap-4`}>
             <Ghost stage="dormant" variant="hero" live={false} className="w-16 shrink-0" />
             <div className="min-w-0">
               <h2 className="font-heading text-xl text-foreground">No ghosts yet</h2>
@@ -118,7 +118,7 @@ export function Dashboard({
             </div>
           </div>
         ) : (
-          <div className={`${PANEL} col-span-2`}>
+          <div className={`${PANEL} sm:col-span-2`}>
             <NearestCard card={view.nearest} onAdd={onAdd} />
           </div>
         )}
