@@ -1,7 +1,6 @@
 "use client";
 
-import { useSpring } from "framer-motion";
-import { useEffect, useLayoutEffect, useRef } from "react";
+import { useEffect, useRef } from "react";
 
 import { useAmbientMotion } from "@/components/motion-provider";
 
@@ -12,51 +11,38 @@ interface CountUpProps {
 }
 
 /**
- * Counts from the number on screen to the new value with a spring on a motion
- * value, writing text into a ref (no React re-render per frame). Jumps straight
- * to the value when Reduce Motion is on or haunt intensity is Off. Screen
- * readers get the final value only, through the sr-only copy, so nothing is
- * announced per tick.
+ * Always renders the real value as plain text (server and first client
+ * render), so a number can never be blank or 0 by mistake. When the value
+ * changes after mount, the number gets a short scale pop (transform and
+ * opacity only, through the Web Animations API). Reduce Motion and haunt Off
+ * skip the pop.
  */
 export function CountUp({ value, suffix = "", className = "" }: CountUpProps) {
   const { ambient, reduced } = useAmbientMotion();
-  const still = !ambient || reduced;
-  const textRef = useRef<HTMLSpanElement>(null);
-  const initial = useRef(`${value}${suffix}`);
-  // Starts at 0 so the first render counts up.
-  const spring = useSpring(still ? value : 0, {
-    stiffness: 90,
-    damping: 24,
-    restDelta: 0.01,
-  });
-
-  useLayoutEffect(() => {
-    const write = (latest: number) => {
-      if (textRef.current) {
-        textRef.current.textContent = `${Math.round(latest)}${suffix}`;
-      }
-    };
-    write(spring.get());
-    return spring.on("change", write);
-  }, [spring, suffix]);
+  const ref = useRef<HTMLSpanElement>(null);
+  const previous = useRef(value);
 
   useEffect(() => {
-    if (still) {
-      spring.jump(value);
-    } else {
-      spring.set(value);
+    if (previous.current === value) {
+      return;
     }
-  }, [value, still, spring]);
+    previous.current = value;
+    const node = ref.current;
+    if (!node || !ambient || reduced || typeof node.animate !== "function") {
+      return;
+    }
+    node.animate(
+      [
+        { transform: "scale(1.18)", opacity: 0.6 },
+        { transform: "scale(1)", opacity: 1 },
+      ],
+      { duration: 380, easing: "ease-out" },
+    );
+  }, [value, ambient, reduced]);
 
   return (
-    <span
-      className={`inline-block ${className}`}
-      style={{ minWidth: `${String(value).length + suffix.length}ch` }}
-    >
-      <span ref={textRef} aria-hidden="true" className="inline-block tabular-nums">
-        {initial.current}
-      </span>
-      <span className="sr-only">{`${value}${suffix}`}</span>
+    <span ref={ref} className={`inline-block tabular-nums ${className}`}>
+      {`${value}${suffix}`}
     </span>
   );
 }

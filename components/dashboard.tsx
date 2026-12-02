@@ -39,13 +39,25 @@ export function Dashboard({
   );
 
   if (!view) {
-    // Reserve the grid's height so nothing jumps when the clock wakes.
+    // Labelled placeholders reserve the grid's height until storage and the
+    // clock are ready. Never an empty box: every panel names itself.
+    const waiting = [
+      "Nearest deadline",
+      "On-time rate",
+      "Streak",
+    ];
     return (
       <section aria-label="Dashboard" aria-busy="true" className="mb-4">
         <div className="grid min-h-[22rem] grid-cols-2 gap-3 lg:min-h-[17rem] lg:grid-cols-4">
-          <div className={`${PANEL} col-span-2 opacity-60`} />
-          <div className={`${PANEL} opacity-60`} />
-          <div className={`${PANEL} opacity-60`} />
+          {waiting.map((label, index) => (
+            <div
+              key={label}
+              className={`${PANEL} flex flex-col gap-2 ${index === 0 ? "col-span-2" : ""}`}
+            >
+              <p className={LABEL}>{label}</p>
+              <p className="font-heading text-2xl text-foreground">Waking the dead...</p>
+            </div>
+          ))}
         </div>
       </section>
     );
@@ -64,21 +76,21 @@ export function Dashboard({
       label: "Overdue",
       value: stats.overdue,
       Icon: TriangleAlert,
-      tone: stats.overdue > 0 ? "text-destructive" : "text-muted-foreground",
+      tone: stats.overdue > 0 ? "text-destructive" : "text-foreground",
       hint: "Past their deadline",
     },
     {
       label: "Exorcised",
       value: stats.exorcised,
       Icon: Sparkles,
-      tone: stats.exorcised > 0 ? "text-primary" : "text-muted-foreground",
+      tone: stats.exorcised > 0 ? "text-primary" : "text-foreground",
       hint: "Completed tasks",
     },
     {
       label: "Earned XP",
       value: view.totalXp,
       Icon: Zap,
-      tone: view.totalXp > 0 ? "text-secondary" : "text-muted-foreground",
+      tone: view.totalXp > 0 ? "text-secondary" : "text-foreground",
       hint: hasSamples ? "Includes sample data" : "From exorcisms",
     },
   ];
@@ -138,7 +150,7 @@ export function Dashboard({
             />
             <CountUp
               value={stats.currentStreak}
-              className="font-heading text-4xl leading-none"
+              className="font-heading text-5xl leading-none text-foreground"
             />
           </div>
           <p className="text-xs text-muted-foreground">{view.streakCaption}</p>
@@ -153,7 +165,7 @@ export function Dashboard({
               </div>
               <CountUp
                 value={value}
-                className={`mt-2 font-heading text-3xl leading-none ${tone}`}
+                className={`mt-2 font-heading text-4xl leading-none ${tone}`}
               />
               <p className="mt-2 text-xs text-muted-foreground">{hint}</p>
             </div>

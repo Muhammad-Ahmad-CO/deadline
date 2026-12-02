@@ -35,7 +35,7 @@ export function ProgressRing({ rate, fraction }: ProgressRingProps) {
           cy="50"
           r="42"
           fill="none"
-          stroke="var(--line)"
+          stroke="rgb(233 241 236 / 24%)"
           strokeWidth="8"
         />
         <m.circle
@@ -48,9 +48,9 @@ export function ProgressRing({ rate, fraction }: ProgressRingProps) {
           strokeLinecap="round"
           transform="rotate(-90 50 50)"
           style={{ filter: "drop-shadow(0 0 4px rgb(124 255 178 / 55%))" }}
-          initial={{ pathLength: still ? fraction : 0, opacity: fraction > 0 ? 1 : 0 }}
+          initial={false}
           animate={{ pathLength: fraction, opacity: fraction > 0 ? 1 : 0 }}
-          transition={{ duration: still ? 0 : 1.1, ease: "easeOut" }}
+          transition={{ duration: still ? 0 : 0.8, ease: "easeOut" }}
         />
       </svg>
       <div className="absolute inset-0 grid place-items-center px-3 text-center">

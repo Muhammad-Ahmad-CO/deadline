@@ -40,7 +40,15 @@ export function Reveal({ id, className, children }: RevealProps) {
       { rootMargin: "0px 0px -10% 0px" },
     );
     observer.observe(node);
-    return () => observer.disconnect();
+    // Fail safe: if the observer never fires (some phones), show anyway.
+    const fallback = window.setTimeout(() => {
+      setState("seen");
+      observer.disconnect();
+    }, 2500);
+    return () => {
+      window.clearTimeout(fallback);
+      observer.disconnect();
+    };
   }, []);
 
   const hidden = state === "armed" && ambient && !reduced;
