@@ -8,16 +8,18 @@ import {
   type PointerEvent,
 } from "react";
 
-import { FlaskConical } from "lucide-react";
+import { FlaskConical, Pencil, Trash2, Zap } from "lucide-react";
 
 import { Ghost } from "@/components/ghost";
+import { useAmbientMotion } from "@/components/motion-provider";
 import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
 import { TaskEditForm } from "@/components/task-edit-form";
+import { getShakePlan, getStageEdge, isShakeActive } from "@/lib/card-style";
 import {
   formatDeadline,
   getCountdown,
   getGhostStage,
-  STAGE_LABELS,
 } from "@/lib/deadlines";
 import type { GhostStage, Task, TaskDraft } from "@/types/task";
 
@@ -68,6 +70,10 @@ export function TaskCard({
   const confirmRef = useRef<HTMLDivElement>(null);
   const restoreEditFocus = useRef(false);
   const restoreDeleteFocus = useRef(false);
+  const edge = getStageEdge(stage);
+  const motion = useAmbientMotion();
+  const shakePlan = getShakePlan(stage, motion);
+  const shaking = isShakeActive(shakePlan, now);
   const tracksPointer = ["appearing", "haunting", "overdue"].includes(stage);
 
   useEffect(() => {
@@ -106,22 +112,51 @@ export function TaskCard({
 
   return (
     <article
-      className={`task-card task-card--${stage}${isEditing ? " task-card--editing" : ""}${isExorcising ? " is-exorcising" : ""}`}
+      className={`task-card task-card--${stage}${isEditing ? " task-card--editing" : ""}${isExorcising ? " is-exorcising" : ""}${shaking ? " task-card--shake" : ""}`}
+      style={
+        {
+          "--edge": edge.color,
+          "--shake-x": `${shakePlan.amplitude}px`,
+        } as CSSProperties
+      }
       onPointerLeave={() => setEyeOffset({ x: 0, y: 0 })}
       onPointerMove={handlePointerMove}
     >
+      <span className="task-card__edge" aria-hidden="true" />
       <div className="task-card__content">
-        <div className="task-card__meta">
-          <span>{task.subject}</span>
-          {isSample && (
-            <Badge variant="outline">
-              <FlaskConical aria-hidden="true" />
-              Sample
-            </Badge>
+        <div className="task-card__top">
+          <div className="task-card__heading">
+            <div className="task-card__meta">
+              <Badge
+                variant="outline"
+                className="task-card__stage"
+                style={{ color: edge.color, borderColor: edge.color }}
+              >
+                {edge.label}
+              </Badge>
+              <span className="task-card__subject">{task.subject}</span>
+              {isSample && (
+                <Badge variant="outline">
+                  <FlaskConical aria-hidden="true" />
+                  Sample
+                </Badge>
+              )}
+              <span
+                className={`priority priority--${task.priority.toLowerCase()}`}
+              >
+                {task.priority} priority
+              </span>
+            </div>
+            {!isEditing && <h3>{task.title}</h3>}
+          </div>
+          {!isEditing && (
+            <div
+              className="task-card__apparition"
+              aria-label={`${edge.label} ghost`}
+            >
+              <Ghost stage={stage} eyeOffset={eyeOffset} />
+            </div>
           )}
-          <span className={`priority priority--${task.priority.toLowerCase()}`}>
-            {task.priority} priority
-          </span>
         </div>
 
         {isEditing ? (
@@ -138,7 +173,6 @@ export function TaskCard({
           />
         ) : (
           <>
-            <h3>{task.title}</h3>
             {task.note && <p className="task-note">{task.note}</p>}
 
             <div className="deadline-detail">
@@ -152,7 +186,6 @@ export function TaskCard({
             </div>
 
             <div className="stage-copy">
-              <span className="stage-name">{STAGE_LABELS[stage]}</span>
               <p>{STAGE_COPY[stage]}</p>
             </div>
 
@@ -175,17 +208,16 @@ export function TaskCard({
                   </span>
                   <strong aria-hidden="true">{countdown.clockLabel}</strong>
                 </div>
-                <button
-                  className="exorcise-button"
-                  type="button"
-                  onClick={() => onExorcise(task.id)}
-                  disabled={isExorcising}
-                >
-                  <svg aria-hidden="true" viewBox="0 0 24 24">
-                    <path d="m13 2-8 12h6l-1 8 9-13h-6V2Z" />
-                  </svg>
-                  Exorcise
-                </button>
+                <div className="task-card__actions">
+                  <Button
+                    type="button"
+                    onClick={() => onExorcise(task.id)}
+                    disabled={isExorcising}
+                  >
+                    <Zap aria-hidden="true" />
+                    Exorcise
+                  </Button>
+                </div>
               </>
             )}
 
@@ -206,68 +238,69 @@ export function TaskCard({
                 <p id={`delete-${task.id.replace(/[^A-Za-z0-9_-]/g, "_")}`}>
                   Delete this task? This cannot be undone.
                 </p>
-                <div className="card-actions">
-                  <button
-                    className="action-button action-button--danger"
+                <div className="task-card__actions">
+                  <Button
                     type="button"
+                    variant="destructive"
                     onClick={() => onDelete(task.id)}
                   >
                     Confirm delete
-                  </button>
-                  <button
-                    className="action-button"
+                  </Button>
+                  <Button
                     type="button"
+                    variant="outline"
                     onClick={() => {
                       restoreDeleteFocus.current = true;
                       setConfirmingDelete(false);
                     }}
                   >
                     Keep
-                  </button>
+                  </Button>
                 </div>
               </div>
             ) : (
-              <div className="card-actions card-actions--secondary">
-                <button
-                  className="action-button"
+              <div className="task-card__actions task-card__actions--secondary">
+                <Button
                   type="button"
+                  variant="outline"
+                  size="sm"
                   ref={editButtonRef}
                   onClick={() => onEdit(task.id)}
                   aria-label={`Edit ${task.title}`}
                 >
+                  <Pencil aria-hidden="true" />
                   Edit
-                </button>
+                </Button>
                 {isSample && onRemoveSample ? (
-                  <button
-                    className="action-button action-button--danger-quiet"
+                  <Button
                     type="button"
+                    variant="outline"
+                    size="sm"
+                    className="task-card__danger"
                     onClick={() => onRemoveSample(task.id)}
                     aria-label={`Remove sample ${task.title}`}
                   >
+                    <Trash2 aria-hidden="true" />
                     Remove sample
-                  </button>
+                  </Button>
                 ) : (
-                  <button
-                    className="action-button action-button--danger-quiet"
+                  <Button
                     type="button"
+                    variant="outline"
+                    size="sm"
+                    className="task-card__danger"
                     ref={deleteButtonRef}
                     onClick={() => setConfirmingDelete(true)}
                     aria-label={`Delete ${task.title}`}
                   >
+                    <Trash2 aria-hidden="true" />
                     Delete
-                  </button>
+                  </Button>
                 )}
               </div>
             )}
           </>
         )}
-      </div>
-
-      <div
-        className="task-card__apparition"
-        aria-label={`${STAGE_LABELS[stage]} ghost`}
-      >
-        <Ghost stage={stage} eyeOffset={eyeOffset} />
       </div>
 
       {isExorcising && (

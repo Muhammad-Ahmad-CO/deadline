@@ -11,6 +11,7 @@ import { HauntedOverlay } from "@/components/haunted-overlay";
 import { Hero } from "@/components/hero";
 import { RemindersPanel } from "@/components/reminders-panel";
 import { TaskCard } from "@/components/task-card";
+import { TaskList } from "@/components/task-list";
 import { TaskForm } from "@/components/task-form";
 import { useDeadlineClock } from "@/hooks/use-deadline-clock";
 import { useReminders } from "@/hooks/use-reminders";
@@ -436,10 +437,9 @@ export function DeadlineApp() {
               // Decision: completed cards stay in this list (sorted after active
               // ones, reachable via the Exorcised filter). The Graveyard below is
               // a separate, read-only record and is not affected by filters.
-              <div className="task-list">
-                {visibleTasks.map((task) => (
+              <TaskList tasks={visibleTasks}>
+                {(task) => (
                   <TaskCard
-                    key={task.id}
                     task={task}
                     now={currentTime}
                     isExorcising={exorcisingIds.has(task.id)}
@@ -452,8 +452,8 @@ export function DeadlineApp() {
                     onSave={handleSave}
                     onDelete={handleDelete}
                   />
-                ))}
-              </div>
+                )}
+              </TaskList>
             )}
           </section>
         </div>

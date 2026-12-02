@@ -1,5 +1,6 @@
 "use client";
 
+import { Button } from "@/components/ui/button";
 import { useState, type FormEvent, type KeyboardEvent } from "react";
 
 import { TaskFields } from "@/components/task-fields";
@@ -86,13 +87,13 @@ export function TaskEditForm({ task, onSave, onCancel }: TaskEditFormProps) {
         deadlineLocked={deadlineLocked}
         titleAutoFocus
       />
-      <div className="card-actions">
-        <button className="action-button action-button--primary" type="submit">
+      <div className="task-card__actions">
+        <Button type="submit">
           {pastDeadlinePending ? "Save overdue task anyway" : "Save changes"}
-        </button>
-        <button className="action-button" type="button" onClick={onCancel}>
+        </Button>
+        <Button type="button" variant="outline" onClick={onCancel}>
           Cancel
-        </button>
+        </Button>
       </div>
     </form>
   );
