@@ -283,11 +283,19 @@ html[data-haunt="off"] .atmo-glow {
   }
 }
 
+@layer base {
+  button,
+  input,
+  select,
+  textarea {
+    color: inherit;
+  }
+}
+
 button,
 input,
 select,
 textarea {
-  color: inherit;
   font: inherit;
 }
 
@@ -388,7 +396,13 @@ main {
 
 .has-overdue .site-header {
   /* The banner is fixed at the top and 4.4rem tall; keep the header below it. */
-  padding-top: 5.4rem;
+  padding-top: 4.4rem;
+}
+
+@media (min-width: 640px) {
+  .has-overdue .site-header {
+    padding-top: 5.4rem;
+  }
 }
 
 .section-heading h2 {
@@ -807,12 +821,18 @@ main {
   animation: fog-drift-reverse 16s ease-in-out infinite alternate;
 }
 
+@media (max-width: 639px) {
+  .screen-haunt__ghost {
+    display: none;
+  }
+}
+
 .screen-haunt__ghost {
   position: absolute;
   right: -13rem;
   bottom: 2rem;
   width: 12rem;
-  opacity: 0.12;
+  opacity: 0.07;
   animation: screen-haunt 15s linear infinite;
 }
 
@@ -1288,4 +1308,23 @@ html[data-haunt="off"] .task-card--shake {
 .task-card__stage {
   background: color-mix(in srgb, var(--edge) 16%, transparent);
   font-weight: 800;
+}
+
+/* Anchored sections and the focused title field clear the fixed overdue banner. */
+.has-overdue #dashboard,
+.has-overdue #tasks,
+.has-overdue #graveyard,
+.has-overdue #settings,
+.has-overdue #task-title {
+  scroll-margin-top: 4.5rem;
+}
+
+@media (min-width: 640px) {
+  .has-overdue #dashboard,
+  .has-overdue #tasks,
+  .has-overdue #graveyard,
+  .has-overdue #settings,
+  .has-overdue #task-title {
+    scroll-margin-top: 5.5rem;
+  }
 }

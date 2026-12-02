@@ -14,17 +14,17 @@ export function HauntedOverlay({ task }: HauntedOverlayProps) {
 
   return (
     <>
-      {/* Fixed and 4.4rem tall; .has-overdue .site-header keeps the brand below it. */}
+      {/* Fixed, 3.4rem tall on mobile and 4.4rem from sm; .has-overdue .site-header keeps the brand below it. */}
       <div
-        className="pointer-events-none fixed inset-x-0 top-0 z-50 mx-auto flex min-h-[4.4rem] w-[min(100%,48rem)] items-center gap-3 rounded-b-xl border border-t-0 border-danger bg-card/95 px-3 py-3 shadow-[0_0.8rem_2.5rem_rgb(255_107_107/22%)] min-[421px]:px-4"
+        className="pointer-events-none fixed inset-x-0 top-0 z-50 mx-auto flex min-h-[3.4rem] w-[min(100%,48rem)] items-center gap-3 rounded-b-xl border border-t-0 border-danger bg-card/95 px-3 py-2 shadow-[0_0.8rem_2.5rem_rgb(255_107_107/22%)] min-[421px]:px-4 sm:min-h-[4.4rem] sm:py-3"
         role="status"
         aria-live="polite"
       >
-        <span className="grid size-9 shrink-0 place-items-center rounded-full bg-danger-18 text-danger">
+        <span className="grid size-8 shrink-0 sm:size-9 place-items-center rounded-full bg-danger-18 text-danger">
           <TriangleAlert aria-hidden="true" className="size-5" />
         </span>
         <div className="grid min-w-0">
-          <strong className="font-heading text-base leading-tight text-danger">
+          <strong className="font-heading text-sm leading-tight sm:text-base text-danger">
             Overdue haunting
           </strong>
           <span className="truncate text-xs text-bone-72">
