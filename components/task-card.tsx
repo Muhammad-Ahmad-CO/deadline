@@ -8,7 +8,10 @@ import {
   type PointerEvent,
 } from "react";
 
+import { FlaskConical } from "lucide-react";
+
 import { Ghost } from "@/components/ghost";
+import { Badge } from "@/components/ui/badge";
 import { TaskEditForm } from "@/components/task-edit-form";
 import {
   formatDeadline,
@@ -23,6 +26,8 @@ interface TaskCardProps {
   now: number;
   isExorcising: boolean;
   isEditing: boolean;
+  isSample?: boolean;
+  onRemoveSample?: (id: string) => void;
   onExorcise: (id: string) => void;
   onEdit: (id: string) => void;
   onCancelEdit: () => void;
@@ -46,6 +51,8 @@ export function TaskCard({
   now,
   isExorcising,
   isEditing,
+  isSample = false,
+  onRemoveSample,
   onExorcise,
   onEdit,
   onCancelEdit,
@@ -106,6 +113,12 @@ export function TaskCard({
       <div className="task-card__content">
         <div className="task-card__meta">
           <span>{task.subject}</span>
+          {isSample && (
+            <Badge variant="outline">
+              <FlaskConical aria-hidden="true" />
+              Sample
+            </Badge>
+          )}
           <span className={`priority priority--${task.priority.toLowerCase()}`}>
             {task.priority} priority
           </span>
@@ -224,15 +237,26 @@ export function TaskCard({
                 >
                   Edit
                 </button>
-                <button
-                  className="action-button action-button--danger-quiet"
-                  type="button"
-                  ref={deleteButtonRef}
-                  onClick={() => setConfirmingDelete(true)}
-                  aria-label={`Delete ${task.title}`}
-                >
-                  Delete
-                </button>
+                {isSample && onRemoveSample ? (
+                  <button
+                    className="action-button action-button--danger-quiet"
+                    type="button"
+                    onClick={() => onRemoveSample(task.id)}
+                    aria-label={`Remove sample ${task.title}`}
+                  >
+                    Remove sample
+                  </button>
+                ) : (
+                  <button
+                    className="action-button action-button--danger-quiet"
+                    type="button"
+                    ref={deleteButtonRef}
+                    onClick={() => setConfirmingDelete(true)}
+                    aria-label={`Delete ${task.title}`}
+                  >
+                    Delete
+                  </button>
+                )}
               </div>
             )}
           </>

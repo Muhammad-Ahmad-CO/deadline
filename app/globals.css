@@ -2378,3 +2378,23 @@ html[data-haunt="off"] .is-exorcising .task-card__apparition .ghost {
     grid-template-columns: minmax(0, 1fr) minmax(5.5rem, 7rem);
   }
 }
+
+/* Sample tasks (Step 3) */
+.sample-notice {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem 0.75rem;
+  margin: 0 0 1rem;
+  padding: 0.6rem 0.9rem;
+  border: 1px solid var(--border);
+  border-radius: 0.5rem;
+  background: var(--surface);
+  color: var(--muted);
+  font-size: 0.92rem;
+}
+
+.empty-state .text-button + .text-button {
+  margin-left: 0.5rem;
+  margin-top: 0.5rem;
+}

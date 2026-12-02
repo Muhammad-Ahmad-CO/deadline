@@ -1,7 +1,12 @@
+import { FlaskConical } from "lucide-react";
+
+import { Badge } from "@/components/ui/badge";
 import { formatFinishedDate, type GraveEntry } from "@/lib/graveyard";
 
 interface GraveyardProps {
   entries: GraveEntry[];
+  sampleIds?: ReadonlySet<string>;
+  onRemoveSample?: (id: string) => void;
 }
 
 function GraveMarker() {
@@ -18,7 +23,7 @@ function GraveMarker() {
   );
 }
 
-export function Graveyard({ entries }: GraveyardProps) {
+export function Graveyard({ entries, sampleIds, onRemoveSample }: GraveyardProps) {
   return (
     <section className="graveyard" aria-labelledby="graveyard-title">
       <div className="section-heading">
@@ -47,7 +52,15 @@ export function Graveyard({ entries }: GraveyardProps) {
             <li key={task.id} className="grave">
               <GraveMarker />
               <div className="grave__body">
-                <h3>{task.title}</h3>
+                <h3>
+                  {task.title}
+                  {sampleIds?.has(task.id) && (
+                    <Badge variant="outline" className="ml-2 align-middle">
+                      <FlaskConical aria-hidden="true" />
+                      Sample
+                    </Badge>
+                  )}
+                </h3>
                 <p className="grave__meta">
                   <span>{task.subject}</span>
                   <time dateTime={completedAt}>
@@ -62,6 +75,16 @@ export function Graveyard({ entries }: GraveyardProps) {
                   {onTime ? "On time" : "Late"}
                 </span>
                 <strong>+{task.xpAwarded} XP</strong>
+                {sampleIds?.has(task.id) && onRemoveSample && (
+                  <button
+                    className="action-button action-button--danger-quiet"
+                    type="button"
+                    onClick={() => onRemoveSample(task.id)}
+                    aria-label={`Remove sample ${task.title}`}
+                  >
+                    Remove sample
+                  </button>
+                )}
               </div>
             </li>
           ))}

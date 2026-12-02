@@ -4,12 +4,14 @@ import {
   type HauntSettings,
 } from "@/lib/haunt";
 import { isMilestone, type SentRecord } from "@/lib/reminders";
+import { parseSamplesRecord, type SamplesRecord } from "@/lib/samples";
 import { PRIORITIES, SUBJECTS, type Task } from "@/types/task";
 
 export const TASKS_STORAGE_KEY = "deadline.tasks.v1";
 export const SOUND_STORAGE_KEY = "deadline.sound.v1";
 export const HAUNT_STORAGE_KEY = "deadline.haunt.v1";
 export const REMINDERS_STORAGE_KEY = "deadline.reminders.v1";
+export const SAMPLES_STORAGE_KEY = "deadline.samples.v1";
 export const REMINDER_ASKED_STORAGE_KEY = "deadline.reminders-asked.v1";
 
 function isValidDate(value: unknown): value is string {
@@ -123,5 +125,32 @@ export function saveHauntSettings(settings: HauntSettings): void {
     );
   } catch {
     // Storage is unavailable. Settings still apply for this session.
+  }
+}
+
+/** Raw stored values, or null when a key was never written. Throws if storage is unavailable. */
+export function readRawSeedKeys(): {
+  tasksRaw: string | null;
+  samplesRaw: string | null;
+} {
+  return {
+    tasksRaw: window.localStorage.getItem(TASKS_STORAGE_KEY),
+    samplesRaw: window.localStorage.getItem(SAMPLES_STORAGE_KEY),
+  };
+}
+
+export function loadSamples(): SamplesRecord {
+  try {
+    return parseSamplesRecord(window.localStorage.getItem(SAMPLES_STORAGE_KEY));
+  } catch {
+    return { seeded: false, ids: [] };
+  }
+}
+
+export function saveSamples(record: SamplesRecord): void {
+  try {
+    window.localStorage.setItem(SAMPLES_STORAGE_KEY, JSON.stringify(record));
+  } catch {
+    // Storage is unavailable. Samples still work for this session.
   }
 }

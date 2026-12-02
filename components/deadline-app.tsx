@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 
 import { DataTransfer } from "@/components/data-transfer";
 import { Ghost } from "@/components/ghost";
@@ -39,7 +39,17 @@ import { playExorcismSound } from "@/lib/sound";
 import type { Task, TaskDraft } from "@/types/task";
 
 export function DeadlineApp() {
-  const { tasks, setTasks, isReady, storageError } = usePersistedTasks();
+  const {
+    tasks,
+    setTasks,
+    isReady,
+    storageError,
+    sampleIds,
+    removeSampleTask,
+    clearSamples,
+    restoreSamples,
+    releaseSample,
+  } = usePersistedTasks();
   const {
     soundEnabled,
     setSoundEnabled,
@@ -47,7 +57,12 @@ export function DeadlineApp() {
   } = useSoundPreference();
   const haunt = useHauntSettings();
   const now = useDeadlineClock();
-  const reminders = useReminders(tasks, now, isReady);
+  // Samples never notify: an overdue sample would fire on the first load.
+  const reminderTasks = useMemo(
+    () => tasks.filter((task) => !sampleIds.has(task.id)),
+    [tasks, sampleIds],
+  );
+  const reminders = useReminders(reminderTasks, now, isReady);
   const [exorcisingIds, setExorcisingIds] = useState<Set<string>>(new Set());
   const [announcement, setAnnouncement] = useState("");
   const [filter, setFilter] = useState<TaskFilter>("all");
@@ -88,6 +103,9 @@ export function DeadlineApp() {
         candidate.id === taskId ? updated : candidate,
       ),
     );
+    // Decision: an edited sample is the user's own task now, so it stops being
+    // a sample (no badge, counts for reminders, no one-tap removal).
+    releaseSample(taskId);
     if (updated.deadline !== task.deadline) {
       reminders.resetTask(taskId);
     }
@@ -108,6 +126,33 @@ export function DeadlineApp() {
     setAnnouncement(`${task.title} was deleted.`);
     // The deleted card unmounts, so move focus to the list heading.
     document.getElementById("bound-tasks-title")?.focus();
+  };
+
+  const focusTaskHeading = () =>
+    document.getElementById("bound-tasks-title")?.focus();
+
+  const handleRemoveSample = (taskId: string) => {
+    const task = tasks.find((candidate) => candidate.id === taskId);
+    if (!task) {
+      return;
+    }
+    removeSampleTask(taskId);
+    setEditingId((current) => (current === taskId ? null : current));
+    setAnnouncement(`Sample task ${task.title} was removed.`);
+    focusTaskHeading();
+  };
+
+  const handleClearSamples = () => {
+    clearSamples();
+    setEditingId(null);
+    setAnnouncement("All sample tasks were removed.");
+    focusTaskHeading();
+  };
+
+  const handleRestoreSamples = () => {
+    restoreSamples();
+    setAnnouncement("Sample tasks were restored.");
+    focusTaskHeading();
   };
 
   const handleExorcise = (taskId: string) => {
@@ -312,6 +357,19 @@ export function DeadlineApp() {
               </span>
             </div>
 
+            {ready && sampleIds.size > 0 && (
+              <p className="sample-notice">
+                Sample tasks are loaded.{" "}
+                <button
+                  className="text-button"
+                  type="button"
+                  onClick={handleClearSamples}
+                >
+                  Clear all samples
+                </button>
+              </p>
+            )}
+
             {ready && tasks.length > 0 && (
               <div className="task-controls">
                 <div className="search-field">
@@ -411,17 +469,21 @@ export function DeadlineApp() {
             ) : tasks.length === 0 ? (
               <div className="empty-state">
                 <Ghost stage="dormant" />
-                <h3>No ghosts have been summoned</h3>
-                <p>
-                  Bind your first task and its ghost will track the time with
-                  you.
-                </p>
+                <h3>No ghosts yet</h3>
+                <p>Add a deadline and it will start to stir.</p>
                 <button
                   className="text-button"
                   type="button"
                   onClick={() => document.getElementById("task-title")?.focus()}
                 >
-                  Add the first task
+                  Add a deadline
+                </button>
+                <button
+                  className="text-button"
+                  type="button"
+                  onClick={handleRestoreSamples}
+                >
+                  Restore sample tasks
                 </button>
               </div>
             ) : visibleTasks.length === 0 ? (
@@ -460,6 +522,8 @@ export function DeadlineApp() {
                     now={currentTime}
                     isExorcising={exorcisingIds.has(task.id)}
                     isEditing={editingId === task.id}
+                    isSample={sampleIds.has(task.id)}
+                    onRemoveSample={handleRemoveSample}
                     onExorcise={handleExorcise}
                     onEdit={setEditingId}
                     onCancelEdit={() => setEditingId(null)}
@@ -472,7 +536,13 @@ export function DeadlineApp() {
           </section>
         </div>
 
-        {ready && <Graveyard entries={getGraveyardEntries(tasks)} />}
+        {ready && (
+          <Graveyard
+            entries={getGraveyardEntries(tasks)}
+            sampleIds={sampleIds}
+            onRemoveSample={handleRemoveSample}
+          />
+        )}
 
         <section className="settings" aria-labelledby="settings-title">
           <div className="settings__heading">
