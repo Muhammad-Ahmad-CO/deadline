@@ -1,6 +1,6 @@
 "use client";
 
-import { LazyMotion, MotionConfig, domAnimation } from "framer-motion";
+import { LazyMotion, MotionConfig, domMin } from "framer-motion";
 import { useSyncExternalStore } from "react";
 
 function subscribe(onChange: () => void) {
@@ -44,7 +44,7 @@ export function useAmbientMotion(): AmbientMotion {
 
 export function MotionProvider({ children }: { children: React.ReactNode }) {
   return (
-    <LazyMotion features={domAnimation} strict>
+    <LazyMotion features={domMin} strict>
       <MotionConfig reducedMotion="user">{children}</MotionConfig>
     </LazyMotion>
   );

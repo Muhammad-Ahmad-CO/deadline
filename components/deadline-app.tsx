@@ -42,7 +42,7 @@ const SettingsPanel = lazy(() =>
 function SettingsPlaceholder() {
   // Reserves the panel's height so nothing jumps when its chunk arrives.
   return (
-    <div className="mt-8 min-h-[44rem] lg:min-h-[19rem]" aria-hidden="true" />
+    <div className="mt-8 min-h-[56rem] lg:min-h-[30rem]" aria-hidden="true" />
   );
 }
 

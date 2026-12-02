@@ -78,14 +78,6 @@ export function getRingFraction(rate: number | null): number {
   return Math.min(100, Math.max(0, rate)) / 100;
 }
 
-/** Equivalent stroke-dashoffset for a circle of the given circumference. */
-export function getRingDashOffset(
-  rate: number | null,
-  circumference: number,
-): number {
-  return circumference * (1 - getRingFraction(rate));
-}
-
 function getStreakCaption(stats: DashboardStats): string {
   if (stats.currentStreak > 0) {
     return stats.currentStreak === 1

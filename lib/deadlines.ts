@@ -110,14 +110,3 @@ export function getXpAward(
 ): number {
   return PRIORITY_XP[priority] + STAGE_XP[stage];
 }
-
-export function getNearestActiveTask(tasks: Task[]): Task | null {
-  const active = tasks.filter((task) => !task.completedAt);
-  if (active.length === 0) {
-    return null;
-  }
-
-  return active.reduce((nearest, task) =>
-    Date.parse(task.deadline) < Date.parse(nearest.deadline) ? task : nearest,
-  );
-}
