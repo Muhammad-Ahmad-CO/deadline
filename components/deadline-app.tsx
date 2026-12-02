@@ -6,9 +6,11 @@ import { DataTransfer } from "@/components/data-transfer";
 import { Ghost } from "@/components/ghost";
 import { Graveyard } from "@/components/graveyard";
 import { HauntedOverlay } from "@/components/haunted-overlay";
+import { RemindersPanel } from "@/components/reminders-panel";
 import { TaskCard } from "@/components/task-card";
 import { TaskForm } from "@/components/task-form";
 import { useDeadlineClock } from "@/hooks/use-deadline-clock";
+import { useReminders } from "@/hooks/use-reminders";
 import { usePersistedTasks } from "@/hooks/use-persisted-tasks";
 import { useSoundPreference } from "@/hooks/use-sound-preference";
 import {
@@ -39,6 +41,7 @@ export function DeadlineApp() {
     isReady: soundReady,
   } = useSoundPreference();
   const now = useDeadlineClock();
+  const reminders = useReminders(tasks, now, isReady);
   const [exorcisingIds, setExorcisingIds] = useState<Set<string>>(new Set());
   const [announcement, setAnnouncement] = useState("");
   const [filter, setFilter] = useState<TaskFilter>("all");
@@ -447,6 +450,8 @@ export function DeadlineApp() {
         </div>
 
         {ready && <Graveyard entries={getGraveyardEntries(tasks)} />}
+
+        <RemindersPanel status={reminders.status} onEnable={reminders.enable} />
 
         <DataTransfer
           tasks={tasks}

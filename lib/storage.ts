@@ -1,7 +1,10 @@
+import { isMilestone, type SentRecord } from "@/lib/reminders";
 import { PRIORITIES, SUBJECTS, type Task } from "@/types/task";
 
 export const TASKS_STORAGE_KEY = "deadline.tasks.v1";
 export const SOUND_STORAGE_KEY = "deadline.sound.v1";
+export const REMINDERS_STORAGE_KEY = "deadline.reminders.v1";
+export const REMINDER_ASKED_STORAGE_KEY = "deadline.reminders-asked.v1";
 
 function isValidDate(value: unknown): value is string {
   return typeof value === "string" && Number.isFinite(Date.parse(value));
@@ -53,4 +56,47 @@ export function loadSoundPreference(): boolean {
 
 export function saveSoundPreference(enabled: boolean): void {
   window.localStorage.setItem(SOUND_STORAGE_KEY, enabled ? "on" : "off");
+}
+
+export function loadSentReminders(): SentRecord {
+  try {
+    const stored = window.localStorage.getItem(REMINDERS_STORAGE_KEY);
+    const parsed: unknown = stored ? JSON.parse(stored) : {};
+    if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) {
+      return {};
+    }
+    const record: SentRecord = {};
+    for (const [id, value] of Object.entries(parsed)) {
+      if (Array.isArray(value)) {
+        record[id] = value.filter(isMilestone);
+      }
+    }
+    return record;
+  } catch {
+    return {};
+  }
+}
+
+export function saveSentReminders(record: SentRecord): void {
+  try {
+    window.localStorage.setItem(REMINDERS_STORAGE_KEY, JSON.stringify(record));
+  } catch {
+    // Storage is unavailable. Reminders still work for this session.
+  }
+}
+
+export function loadReminderAsked(): boolean {
+  try {
+    return window.localStorage.getItem(REMINDER_ASKED_STORAGE_KEY) === "yes";
+  } catch {
+    return false;
+  }
+}
+
+export function saveReminderAsked(): void {
+  try {
+    window.localStorage.setItem(REMINDER_ASKED_STORAGE_KEY, "yes");
+  } catch {
+    // Without storage the prompt can only be requested again by a click.
+  }
 }
