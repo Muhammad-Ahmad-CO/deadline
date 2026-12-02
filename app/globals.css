@@ -569,10 +569,8 @@ main {
 }
 
 .ghost__body {
-  fill: currentColor;
-  stroke: var(--bone);
-  stroke-opacity: 0.22;
-  stroke-width: 2;
+  stroke-linejoin: round;
+  stroke-width: 6;
 }
 
 .ghost__shadow {
@@ -583,37 +581,8 @@ main {
 
 .ghost__inner-line {
   fill: none;
-  stroke: var(--bone);
+  stroke: #fff;
   stroke-linecap: round;
-  stroke-width: 3;
-  opacity: 0.18;
-}
-
-.ghost__eye {
-  fill: var(--charcoal);
-  opacity: 0.92;
-}
-
-.ghost__pupil {
-  fill: var(--bone);
-  transition: transform 100ms ease;
-}
-
-.ghost__mouth,
-.ghost__face--sleeping path {
-  fill: none;
-  stroke: var(--charcoal);
-  stroke-linecap: round;
-  stroke-linejoin: round;
-  stroke-width: 5;
-}
-
-.ghost__mouth:not(path) {
-  fill: var(--charcoal);
-  stroke: none;
-}
-
-.ghost__mouth--smile {
   stroke-width: 4;
 }
 
@@ -623,13 +592,12 @@ main {
   stroke: currentColor;
   stroke-linecap: round;
   stroke-linejoin: round;
-  stroke-width: 4;
+  stroke-width: 5;
 }
 
 .ghost--dormant {
-  color: var(--bone);
-  opacity: 0.4;
-  transform: scale(0.82) rotate(-2deg);
+  color: var(--muted);
+  transform: scale(0.9) rotate(-2deg);
 }
 
 .ghost--whispering {
@@ -645,7 +613,7 @@ main {
 }
 
 .ghost--haunting {
-  color: var(--danger);
+  color: #ff8f7a;
   filter: drop-shadow(0 0 1.2rem rgb(255 107 107 / 24%));
   animation: ghost-haunt 2.2s ease-in-out infinite;
 }
@@ -658,7 +626,6 @@ main {
 
 .ghost--exorcised {
   color: var(--mint);
-  opacity: 0.72;
   filter: drop-shadow(0 0 0.8rem rgb(124 255 178 / 20%));
 }
 

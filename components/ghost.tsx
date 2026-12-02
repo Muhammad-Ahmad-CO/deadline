@@ -19,14 +19,17 @@ interface GhostProps {
   live?: boolean;
 }
 
-const STAGE_TONE: Record<GhostStage, { body: string; glow: string }> = {
-  dormant: { body: "#b9c9c0", glow: "#9db2a7" },
-  whispering: { body: "#b79cff", glow: "#d9c9ff" },
-  appearing: { body: "#7cffb2", glow: "#c8ffe0" },
-  haunting: { body: "#ff8f7a", glow: "#ffd0c4" },
-  overdue: { body: "#ff6b6b", glow: "#ffc2c2" },
-  exorcised: { body: "#7cffb2", glow: "#e9fff3" },
+/** body: pale fill, accent: rim, iris and glow colour. */
+const STAGE_TONE: Record<GhostStage, { body: string; accent: string; glow: string }> = {
+  dormant: { body: "#dfe8e3", accent: "#9db2a7", glow: "#9db2a7" },
+  whispering: { body: "#efe9ff", accent: "#b79cff", glow: "#b79cff" },
+  appearing: { body: "#e6fff1", accent: "#7cffb2", glow: "#7cffb2" },
+  haunting: { body: "#fff0eb", accent: "#ff8f7a", glow: "#ff8f7a" },
+  overdue: { body: "#ffe9e9", accent: "#ff6b6b", glow: "#ff6b6b" },
+  exorcised: { body: "#e9fff3", accent: "#7cffb2", glow: "#7cffb2" },
 };
+
+const INK = "#0a100e";
 
 /** Float period (s) and amplitude (svg units) per stage. */
 const FLOAT: Record<GhostStage, { period: number; amp: number }> = {
@@ -43,6 +46,83 @@ const BODY_PATH =
 
 const FILL_BOX = { transformBox: "fill-box", transformOrigin: "center" } as const;
 
+
+interface FaceProps {
+  stage: GhostStage;
+  px?: number;
+  py?: number;
+  /** Hero only: animate the eyes with a brief Y squash. Rest state is always scaleY 1. */
+  blink?: { moving: boolean; duration: number };
+}
+
+/**
+ * Shared face. Every element is fully opaque with fixed fills (no CSS or
+ * animated opacity), so a static render always shows eyes and mouth.
+ */
+function GhostFace({ stage, px = 0, py = 0, blink }: FaceProps) {
+  const tone = STAGE_TONE[stage];
+  if (stage === "dormant") {
+    return (
+      <g fill="none" stroke={INK} strokeWidth={8} strokeLinecap="round" strokeLinejoin="round">
+        <path d="M40 78q18 16 36 0" />
+        <path d="M84 78q18 16 36 0" />
+        <path d="M68 114q12-7 24 0" />
+      </g>
+    );
+  }
+  const big = stage === "overdue";
+  const ry = big ? 23 : 20;
+  const eyes = [58, 102].map((cx) => (
+    <g key={cx}>
+      <ellipse cx={cx} cy={78} rx={17} ry={ry} fill={INK} />
+      <ellipse cx={cx} cy={78} rx={12} ry={ry - 5} fill={tone.accent} />
+      <circle cx={cx + px} cy={79 + py} r={big ? 8 : 7} fill={INK} />
+      <circle cx={cx + px - 3} cy={75 + py} r={2.6} fill="#ffffff" />
+    </g>
+  ));
+  let mouth;
+  if (stage === "exorcised") {
+    mouth = <path d="M60 108q20 24 40 0Z" fill={INK} stroke={INK} strokeWidth={5} strokeLinejoin="round" />;
+  } else if (stage === "whispering") {
+    mouth = <ellipse cx={80} cy={116} rx={9} ry={12} fill={INK} />;
+  } else if (stage === "appearing") {
+    mouth = <path d="M64 108q16 22 32 0Z" fill={INK} stroke={INK} strokeWidth={5} strokeLinejoin="round" />;
+  } else if (stage === "haunting") {
+    mouth = (
+      <path
+        d="M58 112l8-6 7 10 7-10 7 10 7-10 8 6q-4 22-22 22t-22-22Z"
+        fill={INK}
+        stroke={INK}
+        strokeWidth={4}
+        strokeLinejoin="round"
+      />
+    );
+  } else {
+    mouth = <ellipse cx={80} cy={120} rx={15} ry={17} fill={INK} />;
+  }
+  return (
+    <>
+      {blink ? (
+        <m.g
+          initial={false}
+          animate={blink.moving ? { scaleY: [1, 1, 0.1, 1, 1] } : { scaleY: 1 }}
+          transition={
+            blink.moving
+              ? { duration: blink.duration, repeat: Infinity, times: [0, 0.9, 0.94, 0.98, 1] }
+              : { duration: 0.2 }
+          }
+          style={FILL_BOX}
+        >
+          {eyes}
+        </m.g>
+      ) : (
+        <g>{eyes}</g>
+      )}
+      {mouth}
+    </>
+  );
+}
+
 function HeroGhost({
   stage,
   className = "",
@@ -57,9 +137,7 @@ function HeroGhost({
   const period = FLOAT[stage].period * speed;
   const loop = { duration: period, repeat: Infinity, ease: "easeInOut" } as const;
   const isSleeping = stage === "dormant";
-  const isExorcised = stage === "exorcised";
-  const eyeRy = stage === "overdue" ? 18 : 16;
-
+  
   return (
     <svg
       aria-hidden="true"
@@ -71,12 +149,12 @@ function HeroGhost({
     >
       <defs>
         <filter id={filterId} x="-40%" y="-40%" width="180%" height="180%">
-          <feGaussianBlur stdDeviation="9" />
+          <feGaussianBlur stdDeviation="11" />
         </filter>
       </defs>
       <m.path
         d="M34 160c14 12 79 13 94-1-17 8-77 8-94 1Z"
-        fill={tone.body}
+        fill={tone.accent}
         initial={false}
         animate={{ opacity: moving ? [0.2, 0.1, 0.2] : 0.18 }}
         transition={moving ? loop : { duration: 0.2 }}
@@ -89,114 +167,34 @@ function HeroGhost({
       >
         <m.path
           d={BODY_PATH}
-          fill={tone.body}
+          fill={tone.glow}
           filter={`url(#${filterId})`}
           initial={false}
           animate={{
-            opacity: moving ? (stage === "dormant" ? [0.25, 0.4, 0.25] : [0.5, 0.85, 0.5]) : 0.55,
+            opacity: moving ? (stage === "dormant" ? [0.4, 0.6, 0.4] : [0.7, 1, 0.7]) : 0.75,
           }}
           transition={moving ? loop : { duration: 0.2 }}
         />
         <path
           d={BODY_PATH}
           fill={tone.body}
-          fillOpacity={isSleeping ? 0.72 : 0.96}
-          stroke="#e9f1ec"
-          strokeOpacity={0.35}
-          strokeWidth={2}
+          stroke={tone.accent}
+          strokeWidth={6}
+          strokeLinejoin="round"
         />
         <path
           d="M38 81c2-33 18-54 42-54"
           fill="none"
           stroke="#ffffff"
-          strokeOpacity={0.35}
-          strokeWidth={3}
+          strokeWidth={4}
           strokeLinecap="round"
         />
-        <m.g
-          key={stage}
-          initial={{ opacity: 0 }}
-          animate={{ opacity: 1 }}
-          transition={{ duration: 0.25 }}
-        >
-          {isSleeping ? (
-            <g
-              fill="none"
-              stroke="#0a100e"
-              strokeWidth={5}
-              strokeLinecap="round"
-              strokeLinejoin="round"
-            >
-              <path d="M49 79q10 8 20 0" />
-              <path d="M91 79q10 8 20 0" />
-              <path d="M70 108q10-5 20 0" />
-            </g>
-          ) : (
-            <>
-              <m.g
-                initial={false}
-                animate={moving ? { scaleY: [1, 1, 0.1, 1, 1] } : { scaleY: 1 }}
-                transition={
-                  moving
-                    ? { duration: 4.2 * speed, repeat: Infinity, times: [0, 0.9, 0.94, 0.98, 1] }
-                    : { duration: 0.2 }
-                }
-                style={FILL_BOX}
-              >
-                {[60, 100].map((cx) => (
-                  <g key={cx}>
-                    <ellipse cx={cx} cy={80} rx={13} ry={eyeRy} fill="#0a100e" />
-                    <m.ellipse
-                      cx={cx}
-                      cy={80}
-                      rx={8}
-                      ry={eyeRy - 5}
-                      fill={tone.glow}
-                      initial={false}
-                      animate={{ opacity: moving ? [0.65, 1, 0.65] : 0.9 }}
-                      transition={moving ? { ...loop, duration: period * 0.6 } : { duration: 0.2 }}
-                      style={FILL_BOX}
-                    />
-                    <circle cx={cx} cy={81} r={stage === "overdue" ? 5 : 4} fill="#0a100e" />
-                  </g>
-                ))}
-              </m.g>
-              {isExorcised ? (
-                <path
-                  d="M65 108q15 16 30 0"
-                  fill="none"
-                  stroke="#0a100e"
-                  strokeWidth={4}
-                  strokeLinecap="round"
-                />
-              ) : stage === "whispering" ? (
-                <ellipse cx={80} cy={111} rx={7} ry={10} fill="#0a100e" />
-              ) : stage === "appearing" ? (
-                <path
-                  d="M67 111q13-7 26 0"
-                  fill="none"
-                  stroke="#0a100e"
-                  strokeWidth={5}
-                  strokeLinecap="round"
-                />
-              ) : (
-                <path
-                  d="M62 114q6-17 12-5 6-19 12 0 6-12 12 5"
-                  fill="none"
-                  stroke="#0a100e"
-                  strokeWidth={5}
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                />
-              )}
-            </>
-          )}
-        </m.g>
+        <GhostFace stage={stage} blink={{ moving, duration: 4.2 * speed }} />
         {isSleeping && (
           <g
             fill="none"
-            stroke={tone.body}
-            strokeWidth={4}
+            stroke={tone.accent}
+            strokeWidth={5}
             strokeLinecap="round"
             strokeLinejoin="round"
           >
@@ -239,49 +237,11 @@ export function Ghost({
       />
       <path
         className="ghost__body"
+        style={{ fill: STAGE_TONE[stage].body, stroke: STAGE_TONE[stage].accent }}
         d="M80 12C45 12 24 40 24 77v77c0 9 9 13 16 7l12-12 14 14a9 9 0 0 0 13 0l13-14 14 14c4 5 11 4 15-1l15-19V77c0-37-21-65-56-65Z"
       />
       <path className="ghost__inner-line" d="M38 81c2-33 18-54 42-54" />
-
-      {isSleeping ? (
-        <g className="ghost__face ghost__face--sleeping">
-          <path d="M49 79q10 8 20 0" />
-          <path d="M91 79q10 8 20 0" />
-          <path d="M70 108q10-5 20 0" />
-        </g>
-      ) : (
-        <g className="ghost__face">
-          <ellipse className="ghost__eye" cx="60" cy="80" rx="13" ry="16" />
-          <ellipse className="ghost__eye" cx="100" cy="80" rx="13" ry="16" />
-          <circle
-            className="ghost__pupil"
-            cx={60 + pupilX}
-            cy={80 + pupilY}
-            r={stage === "overdue" ? 6 : 5}
-          />
-          <circle
-            className="ghost__pupil"
-            cx={100 + pupilX}
-            cy={80 + pupilY}
-            r={stage === "overdue" ? 6 : 5}
-          />
-          {isExorcised ? (
-            <path
-              className="ghost__mouth ghost__mouth--smile"
-              d="M65 108q15 16 30 0"
-            />
-          ) : stage === "whispering" ? (
-            <ellipse className="ghost__mouth" cx="80" cy="111" rx="7" ry="10" />
-          ) : stage === "appearing" ? (
-            <path className="ghost__mouth" d="M67 111q13-7 26 0" />
-          ) : (
-            <path
-              className="ghost__mouth ghost__mouth--haunting"
-              d="M62 114q6-17 12-5 6-19 12 0 6-12 12 5"
-            />
-          )}
-        </g>
-      )}
+      <GhostFace stage={stage} px={pupilX} py={pupilY} />
 
       {isSleeping && (
         <g className="ghost__sleep-marks">
