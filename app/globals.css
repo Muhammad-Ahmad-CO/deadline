@@ -173,6 +173,11 @@ main {
   border-bottom: 1px solid rgb(242 239 230 / 11%);
 }
 
+.has-overdue .site-header {
+  /* The banner is fixed at the top and 4.4rem tall; keep the brand below it. */
+  padding-top: 5.4rem;
+}
+
 .brand {
   display: inline-flex;
   min-width: 0;
@@ -1153,7 +1158,9 @@ main {
 }
 
 .overdue-banner span {
-  overflow-wrap: anywhere;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
   color: var(--bone-72);
   font-size: 0.76rem;
 }

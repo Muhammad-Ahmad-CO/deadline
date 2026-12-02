@@ -79,7 +79,7 @@ What has not been done or does not work:
 
 - **There is no automated test suite.** The project has no test runner and no committed tests.
 - **`npm run lint` is broken.** ESLint 10 is not compatible with the `eslint-plugin-react` version that `eslint-config-next` pulls in. This is a known issue and has not been fixed.
-- **The full end-to-end browser quality gate has not been completed.** That means a complete pass over keyboard use, reduced motion, 360 px and laptop widths, console and network checks, and every interaction. Do not treat the app as fully browser-tested.
+- **The browser quality gate is partly done.** Browser-checked so far (production build, served from disk, 1280 px and 360 px): adding tasks and reload persistence, past-deadline confirmation, overdue and Haunting stages, ticking countdown, Exorcise with live stats and Graveyard, sound toggle and exorcise sound call, filters, search, week days and Earlier, local fonts, and a clean console. **Not yet browser-checked:** saving or cancelling an edit, confirming a delete, export and import files, haunt intensity and Reduce motion, and the Reminders permission flow. Do not treat the app as fully browser-tested.
 - Reminders have not been observed firing across the real 24h, 6h and 1h milestones. The scheduling logic was checked in Node only.
 - No licence file has been added yet.
 
