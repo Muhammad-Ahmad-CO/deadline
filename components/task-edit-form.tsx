@@ -46,6 +46,7 @@ export function TaskEditForm({ task, onSave, onCancel }: TaskEditFormProps) {
       pastConfirmed: pastDeadlinePending,
       deadlineLocked,
       lockedDeadline: task.deadline,
+      originalDeadline: task.deadline,
     });
 
     if (result.status === "invalid") {

@@ -889,6 +889,10 @@ main {
   margin-top: 0.6rem;
 }
 
+.delete-confirm .action-button {
+  flex: 1 1 7rem;
+}
+
 .task-edit-form {
   display: grid;
   gap: 0.9rem;

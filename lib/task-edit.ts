@@ -69,6 +69,8 @@ export function validateTaskForm(
     pastConfirmed: boolean;
     deadlineLocked?: boolean;
     lockedDeadline?: string;
+    /** Edit only: an untouched deadline field keeps the stored timestamp exactly. */
+    originalDeadline?: string;
   },
 ): TaskValidation {
   const errors: TaskFormErrors = {};
@@ -78,8 +80,15 @@ export function validateTaskForm(
   }
 
   let deadlineIso: string | null = null;
+  let deadlineUnchanged = false;
   if (options.deadlineLocked) {
     deadlineIso = options.lockedDeadline ?? null;
+  } else if (
+    options.originalDeadline &&
+    values.deadline === toLocalInputValue(options.originalDeadline)
+  ) {
+    deadlineIso = options.originalDeadline;
+    deadlineUnchanged = true;
   } else {
     deadlineIso = fromLocalInputValue(values.deadline);
     if (!deadlineIso) {
@@ -93,6 +102,7 @@ export function validateTaskForm(
 
   if (
     !options.deadlineLocked &&
+    !deadlineUnchanged &&
     Date.parse(deadlineIso) <= options.now &&
     !options.pastConfirmed
   ) {
