@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 
+import { DataTransfer } from "@/components/data-transfer";
 import { Ghost } from "@/components/ghost";
 import { Graveyard } from "@/components/graveyard";
 import { HauntedOverlay } from "@/components/haunted-overlay";
@@ -446,6 +447,15 @@ export function DeadlineApp() {
         </div>
 
         {ready && <Graveyard entries={getGraveyardEntries(tasks)} />}
+
+        <DataTransfer
+          tasks={tasks}
+          disabled={!ready}
+          onApply={(next) => {
+            setTasks(next);
+            setSelectedDay(null);
+          }}
+        />
       </main>
 
       <p className="sr-only" aria-live="polite" aria-atomic="true">

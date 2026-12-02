@@ -7,7 +7,7 @@ function isValidDate(value: unknown): value is string {
   return typeof value === "string" && Number.isFinite(Date.parse(value));
 }
 
-function isTask(value: unknown): value is Task {
+export function isTask(value: unknown): value is Task {
   if (!value || typeof value !== "object") {
     return false;
   }
@@ -30,12 +30,12 @@ function isTask(value: unknown): value is Task {
 }
 
 export function loadTasks(): Task[] {
-  const stored = window.localStorage.getItem(TASKS_STORAGE_KEY);
-  if (!stored) {
-    return [];
-  }
-
   try {
+    const stored = window.localStorage.getItem(TASKS_STORAGE_KEY);
+    if (!stored) {
+      return [];
+    }
+
     const parsed: unknown = JSON.parse(stored);
     return Array.isArray(parsed) ? parsed.filter(isTask) : [];
   } catch {
