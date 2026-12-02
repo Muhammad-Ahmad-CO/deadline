@@ -124,6 +124,8 @@ export function DeadlineApp() {
   const resetFilters = () => {
     setFilter("all");
     setQuery("");
+    // The Reset button unmounts once tasks show again, so keep focus in the controls.
+    document.getElementById("task-search")?.focus();
   };
   const dim = (value: string | number | undefined) =>
     dash ? String(value) : "-";
@@ -333,10 +335,12 @@ export function DeadlineApp() {
                 <Ghost stage="dormant" />
                 <h3>No tasks match</h3>
                 <p>
-                  Nothing fits{" "}
-                  {FILTER_LABELS[filter].toLowerCase()}
-                  {query.trim() ? ` with "${query.trim()}"` : ""}. Clear the
-                  filters to see every task.
+                  {filter === "all"
+                    ? `No task titles match "${query.trim()}".`
+                    : `Nothing fits ${FILTER_LABELS[filter].toLowerCase()}${
+                        query.trim() ? ` with "${query.trim()}"` : ""
+                      }.`}{" "}
+                  Clear the filters to see every task.
                 </p>
                 <button
                   className="text-button"
