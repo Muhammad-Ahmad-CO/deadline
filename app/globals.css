@@ -1366,3 +1366,37 @@ html[data-haunt="off"] .sparkle-text__star,
 html[data-motion="reduced"] .sparkle-text__star {
   display: none;
 }
+
+/* Task card hover glow (Magic UI Magic Card, MIT, adapted): follows the mouse by transform. */
+.task-card__spotlight {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 15rem;
+  height: 15rem;
+  border-radius: 50%;
+  background: radial-gradient(
+    closest-side,
+    color-mix(in srgb, var(--edge, var(--mint)) 22%, transparent),
+    transparent
+  );
+  opacity: 0;
+  transform: translate3d(50%, 50%, 0) translate(-50%, -50%);
+  transition: opacity 0.3s ease;
+  pointer-events: none;
+}
+
+@media (hover: hover) {
+  .task-card:hover .task-card__spotlight {
+    opacity: 1;
+  }
+}
+
+.task-card__content {
+  position: relative;
+}
+
+html[data-haunt="off"] .task-card__spotlight,
+html[data-motion="reduced"] .task-card__spotlight {
+  display: none;
+}

@@ -1,5 +1,11 @@
 "use client";
 
+// Hover glow adapted from Magic UI "Magic Card" (MIT License, Copyright (c) Magic UI),
+// https://github.com/magicuidesign/magicui/blob/main/apps/www/registry/magicui/magic-card.tsx
+// Changed: the original repaints a radial-gradient background on every pointer move;
+// here a fixed glow element is moved with transform and faded with opacity, tinted by
+// the stage colour (--edge). Mouse only, off for Reduce Motion and haunt Off.
+
 import {
   lazy,
   Suspense,
@@ -73,6 +79,7 @@ export function TaskCard({
   const editButtonRef = useRef<HTMLButtonElement>(null);
   const deleteButtonRef = useRef<HTMLButtonElement>(null);
   const confirmRef = useRef<HTMLDivElement>(null);
+  const spotlightRef = useRef<HTMLSpanElement>(null);
   const restoreEditFocus = useRef(false);
   const restoreDeleteFocus = useRef(false);
   const edge = getStageEdge(stage);
@@ -102,6 +109,11 @@ export function TaskCard({
   };
 
   const handlePointerMove = (event: PointerEvent<HTMLElement>) => {
+    // Haunted hover glow (Magic UI Magic Card idea): move the glow by transform only.
+    if (event.pointerType === "mouse" && spotlightRef.current) {
+      const box = event.currentTarget.getBoundingClientRect();
+      spotlightRef.current.style.transform = `translate3d(${event.clientX - box.left}px, ${event.clientY - box.top}px, 0) translate(-50%, -50%)`;
+    }
     if (!tracksPointer) {
       return;
     }
@@ -128,6 +140,11 @@ export function TaskCard({
       onPointerMove={handlePointerMove}
     >
       <span className="task-card__edge" aria-hidden="true" />
+      <span
+        className="task-card__spotlight"
+        aria-hidden="true"
+        ref={spotlightRef}
+      />
       <div className="task-card__content">
         <div className="task-card__top">
           <div className="task-card__heading">
