@@ -1,5 +1,10 @@
 "use client";
 
+// Entrance adapted from Magic UI "Blur Fade" (MIT License, Copyright (c) Magic UI),
+// https://github.com/magicuidesign/magicui/blob/main/apps/www/registry/magicui/blur-fade.tsx
+// Changed: no filter blur (not compositor-only); opacity plus a small rise, played once
+// when the Graveyard scrolls into view, using m.* under the existing LazyMotion.
+
 import { m } from "framer-motion";
 import { FlaskConical } from "lucide-react";
 
@@ -50,6 +55,12 @@ export function Graveyard({ entries, sampleIds, onRemoveSample }: GraveyardProps
   const { reduced } = useAmbientMotion();
 
   return (
+    <m.div
+      initial={{ opacity: 0, y: reduced ? 0 : 14 }}
+      whileInView={{ opacity: 1, y: 0 }}
+      viewport={{ once: true, margin: "0px 0px -60px 0px" }}
+      transition={{ duration: reduced ? 0 : 0.45, ease: "easeOut" }}
+    >
     <Card
       role="region"
       aria-labelledby="graveyard-title"
@@ -144,5 +155,6 @@ export function Graveyard({ entries, sampleIds, onRemoveSample }: GraveyardProps
         )}
       </>
     </Card>
+    </m.div>
   );
 }
