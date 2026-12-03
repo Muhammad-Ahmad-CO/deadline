@@ -6,6 +6,7 @@ import { Dashboard } from "@/components/dashboard";
 import { Ghost } from "@/components/ghost";
 import { Graveyard } from "@/components/graveyard";
 import { HauntedOverlay } from "@/components/haunted-overlay";
+import { HeaderSound } from "@/components/header-sound";
 import { Hero } from "@/components/hero";
 import { Reveal } from "@/components/reveal";
 import { TaskCard } from "@/components/task-card";
@@ -16,6 +17,7 @@ import { useDeadlineClock } from "@/hooks/use-deadline-clock";
 import { useReminders } from "@/hooks/use-reminders";
 import { usePersistedTasks } from "@/hooks/use-persisted-tasks";
 import { useHauntSettings } from "@/hooks/use-haunt-settings";
+import { useGhostSfx } from "@/hooks/use-ghost-sfx";
 import { useSoundPreference } from "@/hooks/use-sound-preference";
 import { getGhostStage, getXpAward } from "@/lib/deadlines";
 import {
@@ -24,6 +26,7 @@ import {
   getVisibleTasks,
   type TaskFilter,
 } from "@/lib/filters";
+import { isMotionReduced } from "@/lib/haunt";
 import { getHeroState } from "@/lib/hero";
 import { getGraveyardEntries } from "@/lib/graveyard";
 import { countEarlierOverdue, getWeekDays } from "@/lib/week";
@@ -82,6 +85,15 @@ export function DeadlineApp() {
   } = useSoundPreference();
   const haunt = useHauntSettings();
   const now = useDeadlineClock();
+  const sfx = useGhostSfx({
+    tasks,
+    now,
+    ready: isReady,
+    enabled: soundEnabled,
+    setEnabled: setSoundEnabled,
+    intensity: haunt.settings.intensity,
+    reduced: isMotionReduced(haunt.settings, haunt.osReduced),
+  });
   // Samples never notify: an overdue sample would fire on the first load.
   const reminderTasks = useMemo(
     () => tasks.filter((task) => !sampleIds.has(task.id)),
@@ -280,6 +292,12 @@ export function DeadlineApp() {
             </small>
           </span>
         </a>
+        <HeaderSound
+          soundEnabled={soundEnabled}
+          disabled={!soundReady}
+          onPreview={() => void sfx.preview()}
+          onMute={() => void sfx.setSound(false)}
+        />
         <nav
           aria-label="Sections"
           className="flex w-full flex-wrap justify-between sm:w-auto sm:justify-end sm:gap-1"
@@ -474,7 +492,8 @@ export function DeadlineApp() {
                       ...current,
                       reduceMotion,
                     })),
-                  onSound: setSoundEnabled,
+                  onSound: (value) => void sfx.setSound(value),
+                  onPreview: () => void sfx.preview(),
                 }}
                 reminders={{
                   status: reminders.status,

@@ -1,8 +1,9 @@
 "use client";
 
-import { Ghost as GhostIcon } from "lucide-react";
+import { Ghost as GhostIcon, Volume2 } from "lucide-react";
 import { useRef } from "react";
 
+import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
 import { Switch } from "@/components/ui/switch";
 import { cn } from "@/lib/utils";
@@ -21,6 +22,7 @@ interface HauntControlsProps {
   onIntensity: (intensity: HauntIntensity) => void;
   onReduceMotion: (value: boolean) => void;
   onSound: (value: boolean) => void;
+  onPreview: () => void;
 }
 
 const INTENSITY_HINT: Record<HauntIntensity, string> = {
@@ -37,6 +39,7 @@ export function HauntControls({
   onIntensity,
   onReduceMotion,
   onSound,
+  onPreview,
 }: HauntControlsProps) {
   const radios = useRef<(HTMLButtonElement | null)[]>([]);
 
@@ -130,8 +133,21 @@ export function HauntControls({
             />
           </div>
           <p className="m-0 text-sm text-bone-48">
-            A short chime when you exorcise a task. Off by default.
+            Whispers, moans, an overdue drone, clicks and an exorcism chime. Off
+            by default, gentle, and quieter with Calm or Reduce motion.
           </p>
+          <Button
+            type="button"
+            variant="outline"
+            size="sm"
+            data-sfx="off"
+            className="justify-self-start"
+            disabled={disabled}
+            onClick={onPreview}
+          >
+            <Volume2 aria-hidden="true" />
+            Preview ghost sound
+          </Button>
         </div>
       </div>
     </section>
