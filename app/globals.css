@@ -1086,6 +1086,20 @@ html[data-motion="reduced"] .screen-haunt__ghost {
   opacity: 0.08;
 }
 
+/* The static apparition only reads as intentional in empty side margin. */
+@media (max-width: 1439px) {
+  html[data-motion="reduced"] .screen-haunt__ghost {
+    display: none;
+  }
+}
+
+/* Below this width the drifting ghost would only flash through gaps between cards. */
+@media (max-width: 1439px) {
+  .screen-haunt__ghost {
+    display: none;
+  }
+}
+
 html[data-motion="reduced"] .is-exorcising .task-card__apparition .ghost,
 html[data-haunt="off"] .is-exorcising .task-card__apparition .ghost {
   transform: none;
@@ -1410,6 +1424,9 @@ html[data-motion="reduced"] .task-card__spotlight {
   z-index: -1;
   overflow: hidden;
   pointer-events: none;
+  /* Fade every edge so the clipped beams never show a straight border. */
+  -webkit-mask-image: radial-gradient(closest-side, #000 55%, transparent 100%);
+  mask-image: radial-gradient(closest-side, #000 55%, transparent 100%);
 }
 
 .hero-ray {
