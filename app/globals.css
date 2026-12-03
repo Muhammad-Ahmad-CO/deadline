@@ -1328,3 +1328,41 @@ html[data-haunt="off"] .task-card--shake {
     scroll-margin-top: 5.5rem;
   }
 }
+
+/* Sparkle text (Magic UI Sparkles Text, MIT, adapted): twinkling stars on one headline word. */
+.sparkle-text {
+  position: relative;
+  display: inline-block;
+  color: var(--mint);
+}
+
+.sparkle-text__star {
+  position: absolute;
+  width: 0.34em;
+  height: 0.34em;
+  margin: -0.17em 0 0 -0.17em;
+  opacity: 0;
+  pointer-events: none;
+  animation: sparkle-twinkle 2.6s ease-in-out infinite;
+}
+
+@keyframes sparkle-twinkle {
+  0%,
+  100% {
+    opacity: 0;
+    transform: scale(0) rotate(75deg);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(var(--s, 1)) rotate(120deg);
+  }
+}
+
+html[data-haunt="calm"] .sparkle-text__star {
+  animation-duration: 4.2s;
+}
+
+html[data-haunt="off"] .sparkle-text__star,
+html[data-motion="reduced"] .sparkle-text__star {
+  display: none;
+}

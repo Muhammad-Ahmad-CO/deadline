@@ -1,6 +1,7 @@
 import { Plus } from "lucide-react";
 
 import { Ghost } from "@/components/ghost";
+import { SparkleText } from "@/components/sparkle-text";
 import { StageStrip } from "@/components/stage-strip";
 import { Button } from "@/components/ui/button";
 import type { HeroState } from "@/lib/hero";
@@ -34,7 +35,7 @@ export function Hero({ state }: { state: HeroState }) {
           id="page-title"
           className="mb-3 max-w-[18ch] text-[clamp(2rem,6vw,3rem)] leading-[1.08]"
         >
-          See pressure before it becomes panic.
+          See pressure before it becomes <SparkleText>panic</SparkleText>.
         </h1>
         <p className="mb-4 max-w-[34rem] text-base text-muted-foreground">
           Every task carries a ghost. The closer its deadline, the harder it is
