@@ -5,7 +5,8 @@
 // Changed: no filter blur (not compositor-only); opacity plus a small rise, played once
 // when the Graveyard scrolls into view, using m.* under the existing LazyMotion.
 
-import { m } from "framer-motion";
+import { m, useInView } from "framer-motion";
+import { useRef } from "react";
 import { FlaskConical } from "lucide-react";
 
 import { useAmbientMotion } from "@/components/motion-provider";
@@ -53,12 +54,14 @@ function GraveMarker({ className }: { className?: string }) {
 
 export function Graveyard({ entries, sampleIds, onRemoveSample }: GraveyardProps) {
   const { reduced } = useAmbientMotion();
+  const enterRef = useRef<HTMLDivElement>(null);
+  const entered = useInView(enterRef, { once: true, margin: "0px 0px -60px 0px" });
 
   return (
     <m.div
+      ref={enterRef}
       initial={{ opacity: 0, y: reduced ? 0 : 14 }}
-      whileInView={{ opacity: 1, y: 0 }}
-      viewport={{ once: true, margin: "0px 0px -60px 0px" }}
+      animate={entered ? { opacity: 1, y: 0 } : undefined}
       transition={{ duration: reduced ? 0 : 0.45, ease: "easeOut" }}
     >
     <Card

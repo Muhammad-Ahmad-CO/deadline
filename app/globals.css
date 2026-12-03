@@ -112,6 +112,8 @@ body {
   z-index: -1;
   overflow: hidden;
   pointer-events: none;
+  -webkit-mask-image: radial-gradient(closest-side, #000 45%, transparent 100%);
+  mask-image: radial-gradient(closest-side, #000 45%, transparent 100%);
 }
 
 .atmo-base {
@@ -1399,4 +1401,81 @@ html[data-motion="reduced"] .sparkle-text__star {
 html[data-haunt="off"] .task-card__spotlight,
 html[data-motion="reduced"] .task-card__spotlight {
   display: none;
+}
+
+/* Hero light rays (Magic UI Light Rays, MIT, adapted): soft beams falling onto the ghost. */
+.hero-rays {
+  position: absolute;
+  inset: -1.5rem 0;
+  z-index: -1;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.hero-ray {
+  position: absolute;
+  top: -20%;
+  left: 50%;
+  width: 4.5rem;
+  height: 150%;
+  margin-left: -2.25rem;
+  background: linear-gradient(
+    to bottom,
+    rgb(124 255 178 / 22%),
+    rgb(124 255 178 / 6%) 60%,
+    transparent
+  );
+  filter: blur(12px);
+  transform-origin: 50% 0;
+  animation: ray-sway 9s ease-in-out infinite alternate;
+}
+
+.hero-ray--a {
+  transform: rotate(-24deg);
+  --from: -28deg;
+  --to: -18deg;
+}
+
+.hero-ray--b {
+  width: 6rem;
+  margin-left: -3rem;
+  --from: -4deg;
+  --to: 4deg;
+  animation-delay: -3s;
+}
+
+.hero-ray--c {
+  background: linear-gradient(
+    to bottom,
+    rgb(183 156 255 / 20%),
+    rgb(183 156 255 / 5%) 60%,
+    transparent
+  );
+  --from: 18deg;
+  --to: 28deg;
+  animation-delay: -6s;
+}
+
+@keyframes ray-sway {
+  from {
+    transform: rotate(var(--from));
+  }
+  to {
+    transform: rotate(var(--to));
+  }
+}
+
+html[data-haunt="calm"] .hero-ray {
+  animation-duration: 16s;
+  opacity: 0.6;
+}
+
+html[data-haunt="off"] .hero-ray,
+html[data-motion="reduced"] .hero-ray {
+  animation: none;
+  transform: rotate(var(--to));
+}
+
+html[data-haunt="off"] .hero-ray {
+  opacity: 0.5;
 }
