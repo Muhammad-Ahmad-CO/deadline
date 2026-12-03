@@ -3,15 +3,15 @@
 Entered by one student, for the Costume Contest category and the Best Student category.
 
 - Project: DeadLine
-- Entrant: [YOUR NAME]
-- School: [YOUR SCHOOL]
+- Entrant: Muhammad Ahmed Kaim Khani
+- School: Sindh Agriculture University, Tandojam (BS Software Engineering student)
 - Demo video: [DEMO VIDEO URL]
-- Live app: [LIVE URL]
-- Source: [REPOSITORY URL]
+- Live app: https://deadline-nine-xi.vercel.app
+- Source: https://github.com/Muhammad-Ahmad-CO/deadline
 
 ## Inspiration
 
-Students often miss deadlines because a due date in a list is easy to ignore until the last hour. The idea was to make time pressure visible, so each task gets a ghost that is faint when the deadline is far away and hard to ignore when it is close.
+I am a student and I keep missing deadlines. A due date in a list is easy to ignore until the last hour. I wanted the deadline itself to scare me into finishing, so each task gets a ghost that is faint when the deadline is far away and hard to ignore when it is close.
 
 ## What it does
 
@@ -91,10 +91,6 @@ More detail is in `KIRO-USAGE.md`.
 
 ## Fields the owner must fill
 
-- [YOUR NAME]
-- [YOUR SCHOOL]
-- [DEMO VIDEO URL]
-- [LIVE URL]
-- [REPOSITORY URL]
+- [DEMO VIDEO URL] (the video is not recorded yet)
 
-Optional: rewrite the Inspiration section in your own words if it has a personal story. Also decide before submitting: add a licence file (none exists yet), and confirm the claims above still match the final build.
+Also decide before submitting: add a licence file (none exists yet), and confirm the claims above still match the final build.

@@ -24,6 +24,7 @@ const fraunces = localFont({
 });
 
 export const metadata: Metadata = {
+  metadataBase: new URL("https://deadline-nine-xi.vercel.app"),
   title: "DeadLine — Meet the ghost before the deadline",
   description:
     "A deadline tracker where every task's ghost grows stronger as time runs out.",
