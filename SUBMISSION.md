@@ -5,7 +5,7 @@ Entered by one student, for the Costume Contest category and the Best Student ca
 - Project: DeadLine
 - Entrant: Muhammad Ahmed Kaim Khani
 - School: Sindh Agriculture University, Tandojam (BS Software Engineering student)
-- Demo video: [DEMO VIDEO URL]
+- Demo video: https://www.youtube.com/watch?v=xdNzVG5AlO8
 - Live app: https://deadline-nine-xi.vercel.app
 - Source: https://github.com/Muhammad-Ahmad-CO/deadline
 
@@ -81,7 +81,6 @@ More detail is in `KIRO-USAGE.md`.
 - Run screenshot QA and the full browser quality gate on the redesigned UI, and fix what it finds.
 - Fix the lint setup and add committed tests for the pure logic.
 - Remove the two Radix dependencies that are no longer imported.
-- Deploy, add a licence file, and record the demo.
 
 ## Category framing
 
@@ -89,8 +88,8 @@ More detail is in `KIRO-USAGE.md`.
 
 **Best Student.** It is built as a solo student project for students. It is kept to what a student needs: local data, no sign-up, and a way to back up with JSON.
 
-## Fields the owner must fill
+## Fields the owner filled
 
-- [DEMO VIDEO URL] (the video is not recorded yet)
+- Demo video: https://www.youtube.com/watch?v=xdNzVG5AlO8 (2:30)
 
-Also decide before submitting: add a licence file (none exists yet), and confirm the claims above still match the final build.
+Before submitting: the project is MIT-licensed (see LICENSE), and confirm the claims above still match the final build.

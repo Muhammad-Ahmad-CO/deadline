@@ -120,7 +120,7 @@ What has not been done or does not work:
 - **`npm run lint` is broken.** ESLint 10 is not compatible with the `eslint-plugin-react` version that `eslint-config-next` pulls in. This is a known issue and has not been fixed.
 - **Not verified at any point:** real notification delivery at real 24h, 6h and 1h marks and the real browser permission prompt; real audio output; browsers other than headless Chromium; real touch devices and screen readers.
 - The 238.31 KB first-load figure is a build-output measurement, not a measured page load.
-- No licence file has been added yet.
+- The project is MIT-licensed (see LICENSE).
 
 ## Kiro usage
 
